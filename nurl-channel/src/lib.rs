@@ -29,7 +29,9 @@ use rayon::prelude::*;
 
 // ours
 use crate::{
-    manifest::{Entry, Manifest, Pin, Record},
+    app::{Outcome, Status},
+    manifest::{Entry, Manifest, Pin},
+    sources::Source,
     output::Output,
 };
 

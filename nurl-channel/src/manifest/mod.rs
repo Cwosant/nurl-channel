@@ -13,9 +13,7 @@ use std::{
     sync::{RwLock, RwLockReadGuard, RwLockWriteGuard},
 };
 
-//deps
-use eyre::{Report, Result, WrapErr, eyre};
-use rayon::prelude::*;
+use crate::{timestamp, write_atomic};
 
 // crate
 use crate::output::Output;

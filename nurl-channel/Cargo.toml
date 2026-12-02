@@ -17,7 +17,7 @@ toml = "1.2.3"
 ureq = "3"
 
 [profile.release]
-opt-level = 3 # optimise for speed with 2,3, for size with "s"
+opt-level ="z" # optimise for size
 lto = true
 codegen-units = 1
 strip = true

@@ -90,11 +90,53 @@ impl Manifest {
             .collect()
     }
 
-    /// get the owning directory
-    pub fn dir(&self) -> PathBuf {
-        self.path
-            .as_deref()
-            .and_then(|p| p.parent())
-            .map_or_else(|| PathBuf::from("."), PathBuf::from)
+    /// shortcut
+    pub fn find(&self, name: &str) -> Result<&Entry> {
+        self.content.find(name)
+    }
+
+    /// newly fetched pin
+    pub fn update(&mut self, name: &str, revision: Option<String>) -> Result<&Entry> {
+        {
+            let entry = self.content.find_mut(name)?;
+            entry.update(&revision, revision.is_some())?;
+        }
+        save_content(&self.content, &self.path)?;
+        self.content
+            .find(name)
+            .wrap_err("updating failed : cannot retrieve {name}")
+    }
+
+    /// make sure it has been notified
+    pub fn notified(&mut self, name: &str) -> Result<()> {
+        let entry = self.content.find_mut(name)?;
+        entry.last_notified = timestamp();
+        save_content(&self.content, &self.path)?;
+        Ok(())
+    }
+
+    /// add a new source. fails if the name is taken or the source cannot be fetched
+    /// the manifest is only saved once the output has been written
+    pub fn add(&mut self, name: &str, entry: impl Into<Entry>) -> Result<()> {
+        let entry: Entry = entry.into();
+        self.content.insert(name, entry.clone())?;
+        if let Err(error) = entry.write() {
+            // roll back the in-memory insert, nothing was saved yet
+            self.content.remove(name)?;
+            return Err(error);
+        }
+        save_content(&self.content, &self.path)
+    }
+
+    /// remove a source. fails if the name doesn't exist. return previous result
+    pub fn remove(&mut self, name: &str) -> Result<()> {
+        self.content.remove(name)?;
+        save_content(&self.content, &self.path)?;
+        Ok(())
+    }
+
+    /// get the list of entry names
+    pub fn names(&self) -> Vec<&str> {
+        self.content.keys()
     }
 }

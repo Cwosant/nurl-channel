@@ -1,33 +1,22 @@
 //! library for ourselve or othe apps
 
-// ignore superfluous remarks
-#![allow(
-    clippy::option_if_let_else,
-    clippy::significant_drop_tightening,
-    clippy::iter_on_single_items,
-    clippy::iter_on_empty_collections
-)]
-
-// mods
-mod cli;
-mod commands;
+// see manifest::Content
+// #![feature(map_try_insert)]
+mod app;
 mod manifest;
 mod output;
 mod sources;
 
-// std
 use std::{
-    collections::HashSet,
+    collections::{HashSet,HashMap},
     fs,
     path::{Path, PathBuf},
     time::{SystemTime, UNIX_EPOCH},
 };
 
-// deps
 use eyre::{Result, eyre};
 use rayon::prelude::*;
 
-// ours
 use crate::{
     app::{Outcome, Status},
     manifest::{Entry, Manifest, Pin},
@@ -176,13 +165,70 @@ pub fn check(manifest: &Manifest, names: Vec<String>) -> Result<Vec<bool>> {
     TODO : filter names based by vec bool
 }
 
-/// Update multiple pins at once via parallelism
-/// returns true if updates were done
-pub fn update(manifest: &mut Manifest, names: Vec<String>) -> Result<bool> {
-    // TODO
-    Err(eyre!("not implemented"))
+/// Check all pins, in parallel
+pub fn check(manifest: &Manifest, names: Vec<String>) -> Result<Status> {
+    // check every pin in parallel
+    let results: HashMap<&str,Result<Status>> = names.par_iter()
+        .map(|x| (x.as_str(), check_pin(manifest, x)))
+        .collect::<Vec<_>>().into_iter().collect();
+
+    let has_updates = !results.par_iter().filter(|(_,v)| matches!(v, Ok(Status::UpdateAvailable))).count() > 0;
+    let has_errors  = !results.par_iter().filter(|(_,v)| !v.is_ok()).count() > 0;
+    // print changes :
+    for (name, value) in &results {
+        match value {
+            Ok(Status::UpdateAvailable) => println!("{name}: update available"),
+            Err(x) => eprintln!("error : {name}, error fetching update :{x}"),
+            _ => ()
+        }
+    }
+    if has_updates {
+        return Ok(Status::UpdateAvailable);
+    }
+    if has_errors {
+       return Err(eyre!("Errors while checking updates"));
+    }
+    Ok(Status::UpToDate)
+}
+
+/// update a single pin
+pub fn update_pin(manifest: &mut Manifest, name: &str) -> Result<Outcome> {
+    let entry = manifest.update(name, None /* no forced revision */)?;
+    let new_ref = entry
+        .fetched
+        .as_ref()
+        .expect("failed to update entry revision");
+    Ok(Outcome::Updated(new_ref.to_string()))
 }
 */
+
+/// Update multiple pins at once via parallelism
+/// returns true if updates were done
+/// Harder to parallelize because we would need
+/// to split the work between updating the entries and saving them
+pub fn update(manifest: &mut Manifest, names: Vec<String>) -> Result<bool> {
+    let results: HashMap<&str,Result<Outcome>> = names.iter()
+        .map(|x| (x.as_str(), update_pin(manifest, x)))
+        .collect::<Vec<_>>().into_iter().collect();
+    // parallel filter/count
+    let updated = !results.par_iter().filter(|(_,v)| !matches!(v, Ok(Outcome::NoChange))).count() > 0;
+    let errored = !results.par_iter().filter(|(_,v)| !v.is_ok()).count() > 0;
+    // print changes :
+    for (name, value) in &results {
+        match value {
+            Ok(Outcome::Updated(x)) => println!("{name}: updated to {x}"),
+            Err(x) => eprintln!("error : {name}, error fetching update :{x}"),
+            _ => ()
+        }
+    }
+    if updated {
+        return Ok(true);
+    }
+    if errored {
+       return Err(eyre!("Errors while fetching updates"));
+    }
+    Ok(false)
+}
 
 /// add a new source to the state file. creates the directory and file if needed.
 pub fn add(

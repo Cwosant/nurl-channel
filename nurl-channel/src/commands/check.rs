@@ -2,14 +2,8 @@
 use clap::Args;
 use eyre::Result;
 
-use super::run::Run;
-
-use crate::{
-    Mult,
-    cli::Cli,
-    manifest::{Manifest, Outcome},
-    sources::Source,
-};
+use super::{Outcome, Run};
+use crate::cli::Cli;
 
 /// Check subcommand
 #[derive(Debug, Clone, Args)]
@@ -23,29 +17,15 @@ pub struct Check {
 }
 
 impl Run for Check {
-    /// run command : check one source or all
-    fn run(&self, cli: &Cli) -> Result<Outcome<String>> {
-        let manifest = Manifest::load(cli.manifest.clone(), None)?;
-        let names: Mult<&str> = match self.name.as_deref() {
-            Some(n) => vec![n],
-            None => manifest.names(),
-        }
-        .into();
+    /// run command : update one source or all
+    fn run(&self, cli: &Cli) -> Result<Outcome> {
+        let manifest = self.try_get_manifest()?;
+        // prepare parameter for the manifest function
+        let names = self.name
+            .map_or_else(|| manifest.names(), |x| vec![x])
+            .map(|s| (s, None));
         let entries = manifest.check(names)?;
-        let message = entries
-            .iter()
-            .map(|e| {
-                format!(
-                    "{0} : new version available({1})",
-                    e.name,
-                    e.record
-                        .source
-                        .latest()
-                        .unwrap_or_else(|_| "no-rev".to_string())
-                )
-            })
-            .collect::<Vec<_>>()
-            .join("\n");
+        let message = entries.map(|e| format!("{0} : new version available({1})", e.name, e.record.source.latest().or("no-rev"))).join("\n");
         Ok(Outcome::NoChange(message))
     }
 }

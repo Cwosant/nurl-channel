@@ -8,11 +8,10 @@ use clap::Subcommand;
 use eyre::Result;
 
 use crate::cli::Cli;
-use crate::manifest::Outcome;
 
 pub use add::{Add, AddSource};
 pub use check::Check;
-pub use run::Run;
+pub use run::{Outcome, Run};
 pub use update::Update;
 
 #[derive(Debug, Clone, Subcommand)]
@@ -26,7 +25,7 @@ pub enum Command {
 }
 
 impl Run for Command {
-    fn run(&self, cli: &Cli) -> Result<Outcome<String>> {
+    fn run(&self, cli: &Cli) -> Result<Outcome> {
         match self {
             Self::Add(cmd) => cmd.run(cli),
             Self::Check(cmd) => cmd.run(cli),

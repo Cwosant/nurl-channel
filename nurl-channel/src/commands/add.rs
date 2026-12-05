@@ -5,11 +5,10 @@ use std::path::PathBuf;
 use clap::{Args, Subcommand};
 use eyre::Result;
 
-use super::run::Run;
+use super::{Outcome, Run};
 use crate::{
     cli::Cli,
-    manifest::{Entry, Manifest, Outcome, Record},
-    output::Output,
+    manifest::{Manifest, Record},
 };
 
 /// The kind of source to add.
@@ -50,17 +49,11 @@ pub struct Add {
 
 impl Run for Add {
     /// insert a new entry into manifest
-    fn run(&self, cli: &Cli) -> Result<Outcome<String>> {
-        let mut manifest = Manifest::load_or_new(cli.manifest.clone());
-        let output = self
-            .output
-            .clone()
-            .unwrap_or_else(|| manifest.dir().join(format!("{}.nix", self.name)));
-        let record = Record::new(
-            self.source.clone().into(),
-            Some(Output::new(output, self.only_builtins)),
-        );
-        manifest.insert(Entry::try_new(&self.name, &record)?.into())?;
-        Ok(Outcome::Change(format!("added new input {}", self.name)))
+    fn run(&self, cli: &Cli) -> Result<Outcome> {
+        let manifest = Manifest::load(cli.manifest, None)?;
+        let output = self.output.or(manifest.dir().join(format!("{}.nix", self.name)));
+        let record = Record::new(self.source.into(), output);
+        manifest.insert((self.name, record).into())?;
+        Ok(Outcome::Updated(format!("added new input {}", self.name)))
     }
 }

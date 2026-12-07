@@ -1,20 +1,20 @@
 //! Define tools for manifest operations
 
-use super::pin::Record;
-use crate::check_name;
-use crate::sources::Source;
 use eyre::Result;
+use super::pin::Record;
 
 /// The status of a manifest Entry
 #[derive(Clone)]
 pub enum Status {
     UpToDate(String),
-    UpdateAvailable(/* old */ String, /* new */ String),
+    UpdateAvailable(/* old */ String,/* new */ String),
     InvalidOutput(/* exists */ bool),
 }
 
-/// did the command change the manifest/output ?
-/// more verbose than a simple bool
+/// did the command change the manifest/option
+/// more verbose that a simple bool
+/// If we were using unstable rust,
+///  we could make it work with Try/FromResidual
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Outcome<T> {
     Change(T),
@@ -22,98 +22,49 @@ pub enum Outcome<T> {
 }
 
 impl<T> Outcome<T> {
-    pub const fn is_change(&self) -> bool {
-        matches!(self, Self::Change(_))
+    /// get as result.
+    /// when the try traits gets in stable it will be this
+    pub fn result(&self) -> Result<T> {
+        Ok(self.unwrap())
     }
-
-    pub const fn unwrap(&self) -> &T {
+    pub fn unwrap(&self) -> &T {
         match self {
-            Self::NoChange(x) | Self::Change(x) => x,
-        }
-    }
-
-    pub fn into_inner(self) -> T {
-        match self {
-            Self::NoChange(x) | Self::Change(x) => x,
-        }
-    }
-
-    pub fn result(self) -> Result<T> {
-        Ok(self.into_inner())
-    }
-
-    pub fn map<U>(self, f: impl FnOnce(T) -> U) -> Outcome<U> {
-        match self {
-            Self::Change(x) => Outcome::Change(f(x)),
-            Self::NoChange(x) => Outcome::NoChange(f(x)),
+            Self::NoChange(x) => x,
+            Self::Updated(x) => x,
         }
     }
 }
+
+
 
 /// a named struct to represent a pair in the manifest
 pub struct Entry {
-    #[serde(flatten)]
-    pub source: Pin,
-    /// what was fetched last
-    #[serde(default)]
-    pub fetched: Option<String>,
-    //
-    #[serde(default)]
-    pub last_updated: u64,
-    //
-    #[serde(default)]
-    pub last_notified: u64,
-    // where the file is saved
-    #[serde(default)]
-    pub output: Output,
+    pub name : String,
+    pub record : Record,
 }
 
 impl Entry {
-    /// CTR
-    pub fn new(source: Pin, output: Option<impl Into<Output>>) -> Self {
-        let rev = source.latest();
+    pub fn new(name : &str, record : &Record) -> Self {
         Self {
-            source: source.clone(),
-            fetched: match rev {
-                Ok(x) => Some(x),
-                _ => None,
-            },
-            last_updated: timestamp(), // right when creating it
-            last_notified: 0,          //UNIX_EPOCH -> 1/1/70 -> just like the nix store
-            output: match output {
-                Some(x) => x.into(),
-                None => {
-                    let filename = source.name();
-                    Output::new_default(PathBuf::from(format!("{filename}.nix")))
-                }
-            },
+            name : name.to_string(),
+            record : record.clone(),
         }
     }
-
-    /// return true if updated, false otherwise, error if encountered a problem
-    pub fn update(&mut self, rev: &Option<String>, force: bool) -> Result<bool> {
-        // get new revision
-        let new_rev = match rev {
-            None => Some(self.source.latest()?),
-            x => x.clone(),
-        };
-        // handle non forced case
-        if !force {
-            // skip when nothing changed and the file exists
-            if self.fetched == new_rev && self.output.exists() {
-                return Ok(false);
-            }
+    pub fn status(&self) -> Status {
+        let rec = &self.record;
+        let latest = rec.source.latest().unwrap_or_default();
+        let current = rec.fetched.clone().unwrap_or_default();
+        let output = &rec.output;
+        if !output.exists() {
+            Status::InvalidOutput(false)
+        } else
+        if output.check(&rec.source, &current).is_err() {
+            Status::InvalidOutput(true)
+        } else
+        if current == latest {
+            Status::UpToDate(latest)
+        } else {
+            Status::UpdateAvailable(current, latest)
         }
-        // update and write output
-        self.fetched = new_rev;
-        self.last_updated = timestamp();
-        self.write()?;
-        Ok(true)
-    }
-
-    /// write the entry output, as is
-    pub fn write(&self) -> Result<()> {
-        self.output
-            .write(&self.source, self.fetched.as_deref().unwrap_or(""))
     }
 }

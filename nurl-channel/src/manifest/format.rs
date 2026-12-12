@@ -53,14 +53,14 @@ impl Content {
     pub fn parse(text: &str, format: &Format) -> Result<Self> {
         // build from format
         let res = Self(match format {
-                Format::Json => serde_json::from_str(text)?,
-                #[cfg(feature = "toml")]
-                Format::Toml => toml::from_str(text)?,
-                #[cfg(feature = "yaml")]
-                Format::Yaml => serde_yaml_ng::from_str(text)?,
-                // default arm :
-                // _ => Err(eyre!("unknown format"))?
-            });
+            Format::Json => serde_json::from_str(text)?,
+            #[cfg(feature = "toml")]
+            Format::Toml => toml::from_str(text)?,
+            #[cfg(feature = "yaml")]
+            Format::Yaml => serde_yaml_ng::from_str(text)?,
+            // default arm :
+            // _ => Err(eyre!("unknown format"))?
+        });
         Ok(res)
     }
 

@@ -2,10 +2,9 @@
 //!
 //! A channel url redirects to the real tarball. The version is in that url.
 //!
-use eyre::Result;
+use eyre::{Result, WrapErr};
 use serde::{Deserialize, Serialize};
 use ureq::ResponseExt;
-
 use crate::sources::Source;
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -17,8 +16,15 @@ pub struct Channel {
 impl Source for Channel {
     /// Follow the redirections and return the final url
     fn latest(&self) -> Result<String> {
-        let response = ureq::head(&self.url).call()?;
-        Ok(response.get_uri().to_string())
+        let mut attempt = 1;
+        loop {
+            match ureq::head(&self.url).call() {
+                Ok(response) => return Ok(response.get_uri().to_string()),
+                // transient network errors (broken pipe, reset) : try again
+                Err(ureq::Error::Io(_)) if attempt < 3 => attempt += 1,
+                Err(e) => return Err(e).wrap_err_with(|| format!("HEAD {}", self.url)),
+            }
+        }
     }
 
     /// `nurl` will pick fetchzip

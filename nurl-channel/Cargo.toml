@@ -4,6 +4,12 @@ version = "0.1.0"
 edition = "2024"
 description = "Track nixpkgs channels and git sources, and generate nurl fetcher files"
 
+[features]
+default = ["yaml", "toml"]
+yaml = ["dep:serde_yaml_ng"]
+toml = ["dep:toml"]
+small = [] # disable formats other than json
+
 [dependencies]
 clap = { version = "4", features = ["derive", "env"] }
 eyre = "0.6"
@@ -12,8 +18,8 @@ nurl = { git = "https://github.com/MadMcCrow/nurl", branch = "main" }
 rayon = "1.12.0"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
-serde_yaml_ng = "0.10"
-toml = "1.2.3"
+serde_yaml_ng = { version = "0.10", optional = true }
+toml = { version = "1.2.3", optional = true }
 ureq = "3"
 
 [profile.release]

@@ -28,11 +28,13 @@ use eyre::{Result, eyre};
 use rayon::prelude::*;
 
 // ours
-use crate::{
-    manifest::{Entry, Manifest, Pin, Record},
+use crate::manifest::{Pin, Record};
+
+// expose
+pub use crate::{
+    manifest::{Manifest, Entry},
     output::Output,
 };
-
 pub use cli::Cli;
 
 /// One element or many. Always iterated, never converted.

@@ -159,18 +159,6 @@ impl Manifest {
         Ok(rec)
     }
 
-    /// mutable equivalent of `find_or`
-    #[allow(dead_code)]
-    fn find_or_mut(&mut self, name: &str, err: Report) -> Result<WriteGuard<'_>> {
-        let rec = self
-            .map
-            .get_mut(name)
-            .ok_or(err)?
-            .write()
-            .map_err(|_| eyre!("could not edit Record {name}"))?;
-        Ok(rec)
-    }
-
     /// Check that a pin has an update.
     /// `Some(entry)` if an update is available
     fn check_one(&self, name: &str) -> Result<Option<Entry>> {
@@ -191,7 +179,7 @@ impl Manifest {
     }
 
     /// entries that have an update available
-    pub(crate) fn check(&self, names: Mult<&str>) -> Result<Mult<Entry>> {
+    pub fn check(&self, names: Mult<&str>) -> Result<Mult<Entry>> {
         let results = names
             .par_iter()
             .map(|n| self.check_one(n))
@@ -256,7 +244,7 @@ impl Manifest {
 
     /// update with revision parameters
     /// the result only holds the entries that changed
-    pub(crate) fn update(
+    pub fn update(
         &mut self,
         entries: Mult<(&str, Option<String>)>,
     ) -> Result<Outcome<Mult<Entry>>> {

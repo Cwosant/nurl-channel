@@ -11,7 +11,9 @@ use std::{
 #[derive(Debug, Clone, Copy)]
 pub enum Format {
     Json,
+    #[cfg(feature = "toml")]
     Toml,
+    #[cfg(feature = "yaml")]
     Yaml,
 }
 
@@ -49,14 +51,17 @@ impl Format {
 impl Content {
     // turn the string into formatted text
     pub fn parse(text: &str, format: &Format) -> Result<Self> {
-        Ok(
-            // build from format
-            Self(match format {
-                Format::Json => serde_json::from_str(text)?,
-                Format::Toml => toml::from_str(text)?,
-                Format::Yaml => serde_yaml_ng::from_str(text)?,
-            }),
-        )
+        // build from format
+        let res = Self(match format {
+            Format::Json => serde_json::from_str(text)?,
+            #[cfg(feature = "toml")]
+            Format::Toml => toml::from_str(text)?,
+            #[cfg(feature = "yaml")]
+            Format::Yaml => serde_yaml_ng::from_str(text)?,
+            // default arm :
+            // _ => Err(eyre!("unknown format"))?
+        });
+        Ok(res)
     }
 
     /// try to auto detect format by trying each parser
@@ -72,11 +77,15 @@ impl Content {
 
     /// convert to string according to the desired format
     pub fn to_string(&self, format: &Format) -> Result<String> {
-        Ok(match format {
-            Format::Json => serde_json::to_string_pretty(&self.0)?,
-            Format::Toml => toml::to_string_pretty(&self.0)?,
-            Format::Yaml => serde_yaml_ng::to_string(&self.0)?,
-        })
+        match format {
+            Format::Json => Ok(serde_json::to_string_pretty(&self.0)?),
+            #[cfg(feature = "toml")]
+            Format::Toml => Ok(toml::to_string_pretty(&self.0)?),
+            #[cfg(feature = "yaml")]
+            Format::Yaml => Ok(serde_yaml_ng::to_string(&self.0)?),
+            // default arm :
+            // _ => Err(eyre!("unknown format")),
+        }
     }
 
     /// this will most likely default to json

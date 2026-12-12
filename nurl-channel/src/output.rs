@@ -12,12 +12,12 @@ const FETCHER_REPLACE: &str = "[Fetcher]";
 /// format like a `pkgs.callPackage XX.nix {}` importable nix function
 const NIX_PACKAGE_FORMAT: &str = "{pkgs,...} :\nwith pkgs;\n[Fetcher]";
 
-/// format like a `import XX.nix` source
-const NIX_BUILTIN_FORMAT: &str = "builtins.[Fetcher]";
+/// format like a `import XX.nix` source (nurl already add the "builtins.")
+const NIX_BUILTIN_FORMAT: &str = "[Fetcher]";
 
 /// A type we can export
-#[derive(Debug, Clone, Serialize, Deserialize)]
-#[serde(tag = "output", rename_all = "lowercase")]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(tag = "fetcher", rename_all = "lowercase")]
 pub enum Output {
     /// output to a pkgs fetcher
     Pkgs { path: PathBuf },

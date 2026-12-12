@@ -5,8 +5,10 @@ use std::{path::PathBuf, process::ExitCode};
 use clap::Parser;
 use eyre::Result;
 
-use crate::commands::{Command, Run};
-use crate::manifest::Outcome;
+use crate::{
+    commands::{Command, Run},
+    manifest::Outcome,
+};
 
 /// the actual CLI arguments
 #[derive(Parser)]

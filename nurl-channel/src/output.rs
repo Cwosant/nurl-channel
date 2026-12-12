@@ -17,7 +17,7 @@ const NIX_BUILTIN_FORMAT: &str = "[Fetcher]";
 
 /// A type we can export
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
-#[serde(tag = "output", rename_all = "lowercase")]
+#[serde(tag = "fetcher", rename_all = "lowercase")]
 pub enum Output {
     /// output to a pkgs fetcher
     Pkgs { path: PathBuf },

@@ -36,6 +36,30 @@ Then run `nurl-channel update`. Each source writes `<name>.nix` next to the mani
 
 As a safety the `.nix` files in the export directory that do not belong to any source are reported by `check` and `update` as `possibly orphaned input found`. Nothing is deleted automatically.                  Print version
 
+## example
+a complete `sources.json` might look like this:
+```json
+{
+  "schema": 1,
+  "sources": {
+    "nixpkgs": {
+      "kind": "channel",
+      "output": {
+        "fetcher": "builtins",
+        "path": "/etc/sources/nixpkgs.nix"
+      },
+      "url": "https://channels.nixos.org/nixos-unstable/nixexprs.tar.xz"
+    },
+  },
+  "status": {
+    "nixpkgs": {
+      "fetched": "https://releases.nixos.org/nixos/unstable/nixos-27.05pre1139489.a349d4b3ce42/nixexprs.tar.xz",
+      "last_updated": 1797190158
+    }
+  }
+}
+```
+
 ## substituters
 cached on cachix for x86_64-linux and MacOS
 

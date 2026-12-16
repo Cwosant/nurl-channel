@@ -5,37 +5,33 @@ mod pin;
 mod schema;
 
 // std
-use std::{
-    collections::{BTreeMap, btree_map},
-    fs,
-    path::PathBuf,
-    sync::{RwLock, RwLockReadGuard, RwLockWriteGuard},
-};
-
-//deps
-use eyre::{Report, Result, WrapErr, eyre};
-use rayon::prelude::*;
-
-// crate
-use crate::output::Output;
-use crate::sources::Source;
-use crate::{Mult, timestamp, write_atomic};
-
-// mods
-pub use entry::{Entry, Outcome, Status};
-use format::{Content, Format};
-pub use pin::{Pin, Record};
-use schema::{Map, SCHEMA_VERSION};
+use std::collections::{BTreeMap, btree_map};
+use std::fs;
+use std::path::PathBuf;
+use std::sync::{RwLock, RwLockReadGuard};
 
 // use enum variants
 use Outcome::{Change, NoChange};
+// mods
+pub use entry::{Entry, Outcome, Status};
+//deps
+use eyre::{Report, Result, WrapErr, eyre};
+use format::{Content, Format};
+pub use pin::{Pin, Record};
+use rayon::prelude::*;
+use schema::{Map, SCHEMA_VERSION};
+
+// crate
+use crate::sources::Source;
+use crate::{Mult, timestamp, write_atomic};
 
 /// default name of the manifest file
 const MANIFEST_FILE: &str = "sources.json";
 
 // type alias for shorter names
 type ReadGuard<'a> = RwLockReadGuard<'a, Record>;
-type WriteGuard<'a> = RwLockWriteGuard<'a, Record>;
+// unused :
+// type WriteGuard<'a> = RwLockWriteGuard<'a, Record>;
 
 /// fix a manifest file path
 fn file_path(in_path: impl Into<PathBuf>) -> PathBuf {
@@ -188,7 +184,8 @@ impl Manifest {
     }
 
     /// implementation function for a single entry
-    /// takes `&self` : the `RwLock` gives the interior mutability (needed by rayon)
+    /// takes `&self` : the `RwLock` gives the interior mutability (needed by
+    /// rayon)
     ///
     /// * `name` - the name of the entry we want to edit
     /// * `op`   - closure to edit the entry
@@ -214,11 +211,12 @@ impl Manifest {
     }
 
     /// implementation function for a single entry
-    /// takes `&self` : the `RwLock` gives the interior mutability (needed by rayon)
+    /// takes `&self` : the `RwLock` gives the interior mutability (needed by
+    /// rayon)
     ///
     /// * `name` - the name of the entry we want to update/edit
-    /// * `rev` - optionally the revision to use. if not provided, we just update the entry to latest
-    ///
+    /// * `rev` - optionally the revision to use. if not provided, we just
+    ///   update the entry to latest
     fn update_one(&self, name: &str, rev: Option<String>) -> Result<Outcome<Entry>> {
         self.edit(name, |rec| {
             // get new revision
@@ -230,7 +228,8 @@ impl Manifest {
                 .pin
                 .output()
                 .ok_or_else(|| eyre!("no output for {name}"))?;
-            // unless a revision is forced, skip when nothing changed and the file exists
+            // unless a revision is forced, skip when nothing changed and the
+            // file exists
             if rev.is_none() && rec.state.fetched.as_ref() == Some(&new_rev) && output.exists() {
                 return Ok(());
             }
@@ -270,7 +269,7 @@ impl Manifest {
     }
 
     /// add new sources. fails if a name is taken or a source cannot be fetched
-    pub(crate) fn insert(&mut self, entries: Mult<Entry>) -> Result<Outcome<Mult<Entry>>> {
+    pub fn insert(&mut self, entries: Mult<Entry>) -> Result<Outcome<Mult<Entry>>> {
         for entry in &entries {
             match self.map.entry(entry.name.clone()) {
                 btree_map::Entry::Occupied(_) => {
@@ -319,8 +318,11 @@ impl Manifest {
     pub fn outputs(&self) -> Vec<PathBuf> {
         self.map
             .values()
-            .filter_map(|e| e.read().unwrap().pin.output().cloned())
-            .map(<Output as Into<PathBuf>>::into)
+            .filter_map(|e| {
+                let record = e.read().unwrap_or_else(|err| err.into_inner());
+                record.pin.output().cloned()
+            })
+            .map(PathBuf::from)
             .collect()
     }
 

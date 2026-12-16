@@ -17,6 +17,11 @@
       url = "github:Cwosant/nurl";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+    # required by devenv for nightly rust
+    rust-overlay = {
+      url = "github:oxalica/rust-overlay";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
   };
 
   # add our cache as substituters
@@ -55,8 +60,8 @@
             nurl-src = inputs.nurl;
           };
         };
-        # set cache from nixConfig
-        cache.flake = ./flake.nix;
+        # will set cache and set support for devenv at the same time
+        flake.root = ./.;
       };
     };
 }

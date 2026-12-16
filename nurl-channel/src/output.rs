@@ -1,10 +1,15 @@
 //! export a source to a path
-use crate::{sources::Source, write_atomic};
+
+use std::fs;
+use std::path::PathBuf;
+
 use clap::Parser;
 use eyre::{Result, eyre};
 use nurl::cli::Opts;
 use serde::{Deserialize, Serialize};
-use std::{fs, path::PathBuf};
+
+use crate::sources::Source;
+use crate::write_atomic;
 
 /// format helper
 const FETCHER_REPLACE: &str = "[Fetcher]";
@@ -35,6 +40,7 @@ impl Default for Output {
 }
 
 impl Output {
+    /// create an output
     pub fn new_default(path: impl Into<PathBuf>) -> Self {
         Self::Pkgs { path: path.into() }
     }
@@ -48,12 +54,15 @@ impl Output {
         }
     }
 
+    /// convert to filepath
     const fn filepath(&self) -> &PathBuf {
         match self {
             Self::Pkgs { path } | Self::Builtin { path } => path,
         }
     }
 
+    /// check that the file exists
+    #[must_use]
     pub fn exists(&self) -> bool {
         self.filepath().exists()
     }

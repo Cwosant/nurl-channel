@@ -1,11 +1,10 @@
 //! formats for manifest formatting
 
+use std::ops::{Deref, DerefMut};
+use std::path::Path;
+
 use eyre::{Report, Result, bail, eyre};
 use serde_json::Value;
-use std::{
-    ops::{Deref, DerefMut},
-    path::Path,
-};
 
 /// supported text format
 #[derive(Debug, Clone, Copy)]
@@ -22,6 +21,7 @@ pub enum Format {
 pub struct Content(pub Value);
 impl Deref for Content {
     type Target = Value;
+
     fn deref(&self) -> &Self::Target {
         &self.0
     }
@@ -103,6 +103,7 @@ impl Content {
 // allow "try_into"
 impl TryFrom<&str> for Content {
     type Error = Report;
+
     fn try_from(value: &str) -> Result<Self> {
         Self::try_parse(value)
     }
@@ -111,6 +112,7 @@ impl TryFrom<&str> for Content {
 // allow "try_into"
 impl TryFrom<&Content> for String {
     type Error = Report;
+
     fn try_from(value: &Content) -> Result<Self> {
         value.try_to_string()
     }

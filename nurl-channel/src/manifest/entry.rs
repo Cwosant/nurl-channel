@@ -1,9 +1,10 @@
 //! Define tools for manifest operations
 
+use eyre::Result;
+
 use super::pin::Record;
 use crate::check_name;
 use crate::sources::Source;
-use eyre::Result;
 
 /// The status of a manifest Entry
 #[derive(Clone)]

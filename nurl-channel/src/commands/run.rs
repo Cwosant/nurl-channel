@@ -1,7 +1,9 @@
 //! run trait for commands
 
-use crate::{cli::Cli, manifest::Outcome};
 use eyre::Result;
+
+use crate::cli::Cli;
+use crate::manifest::Outcome;
 
 /// trait for building commands
 pub trait Run {

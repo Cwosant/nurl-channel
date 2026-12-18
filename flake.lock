@@ -338,11 +338,11 @@
         "treefmt-nix": "treefmt-nix_2"
       },
       "locked": {
-        "lastModified": 1797621590,
-        "narHash": "sha256-1pxwmqEkFe4BG6aBMHZ53h8MJ18ckwsaVo3SewPOhDk=",
+        "lastModified": 1797624064,
+        "narHash": "sha256-bEydStWIwG+oDchIgc+TOeMrizef6bg00PIQe56nfVg=",
         "owner": "Cwosant",
         "repo": "pastry",
-        "rev": "adf711fa7946ae6f8a00988a93fda6bab940962c",
+        "rev": "1217c56a08fcb2a6d19570ac87cfa5373ab07858",
         "type": "github"
       },
       "original": {

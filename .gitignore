@@ -1,6 +1,9 @@
 # rust build
 target
 
+# devenv
+.devenv
+
 # nix build
 result
 

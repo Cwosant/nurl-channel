@@ -16,27 +16,26 @@ mod output;
 mod sources;
 
 // std
-use std::{
-    collections::HashSet,
-    fs,
-    path::{Path, PathBuf},
-    time::{SystemTime, UNIX_EPOCH},
-};
+use std::collections::HashSet;
+use std::fs;
+use std::path::{Path, PathBuf};
+use std::time::{SystemTime, UNIX_EPOCH};
 
+pub use cli::Cli;
 // deps
 use eyre::{Result, eyre};
 use rayon::prelude::*;
 
 // ours
-use crate::{
-    manifest::{Entry, Manifest, Pin, Record},
+use crate::manifest::{Pin, Record};
+// expose
+pub use crate::{
+    manifest::{Entry, Manifest},
     output::Output,
 };
 
-pub use cli::Cli;
-
 /// One element or many. Always iterated, never converted.
-pub(crate) enum Mult<T> {
+pub enum Mult<T> {
     One(T),
     Many(Vec<T>),
 }
@@ -48,6 +47,7 @@ impl<T> Mult<T> {
             Self::Many(e) => e.as_slice(),
         }
     }
+
     /// sequential iterator
     pub fn iter(&self) -> std::slice::Iter<'_, T> {
         self.as_slice().iter()
@@ -62,8 +62,9 @@ impl<T: Sync> Mult<T> {
 }
 
 impl<T> IntoIterator for Mult<T> {
-    type Item = T;
     type IntoIter = std::iter::Chain<std::option::IntoIter<T>, std::vec::IntoIter<T>>;
+    type Item = T;
+
     fn into_iter(self) -> Self::IntoIter {
         match self {
             Self::One(e) => Some(e).into_iter().chain(Vec::new()),
@@ -73,8 +74,9 @@ impl<T> IntoIterator for Mult<T> {
 }
 
 impl<'a, T> IntoIterator for &'a Mult<T> {
-    type Item = &'a T;
     type IntoIter = std::slice::Iter<'a, T>;
+    type Item = &'a T;
+
     fn into_iter(self) -> Self::IntoIter {
         self.iter()
     }
@@ -182,7 +184,8 @@ pub fn update(manifest: &mut Manifest, names: Vec<String>) -> Result<bool> {
 }
 */
 
-/// add a new source to the state file. creates the directory and file if needed.
+/// add a new source to the state file. creates the directory and file if
+/// needed.
 pub fn add(
     manifest: &mut Manifest,
     name: &str,

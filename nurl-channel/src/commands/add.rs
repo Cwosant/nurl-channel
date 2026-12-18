@@ -6,11 +6,9 @@ use clap::{Args, Subcommand};
 use eyre::Result;
 
 use super::run::Run;
-use crate::{
-    cli::Cli,
-    manifest::{Entry, Manifest, Outcome, Pin, Record},
-    output::Output,
-};
+use crate::cli::Cli;
+use crate::manifest::{Entry, Manifest, Outcome, Pin, Record};
+use crate::output::Output;
 
 /// The kind of source to add.
 #[derive(Debug, Clone, Subcommand)]

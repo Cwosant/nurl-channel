@@ -1,18 +1,15 @@
 //! import and export based on schema
-use std::{
-    collections::BTreeMap,
-    ops::{Deref, DerefMut},
-};
+use std::collections::BTreeMap;
+use std::ops::{Deref, DerefMut};
 
 use eyre::{Result, WrapErr, bail, eyre};
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 
-use crate::manifest::{Pin, Record};
-use crate::output::Output;
-
 use super::format::Content;
 use super::pin::State;
+use crate::manifest::{Pin, Record};
+use crate::output::Output;
 
 /// current schema version
 pub(super) const SCHEMA_VERSION: u32 = 1;
@@ -43,6 +40,7 @@ pub(super) struct Map {
 }
 impl Deref for Map {
     type Target = BTreeMap<String, Record>;
+
     fn deref(&self) -> &Self::Target {
         &self.inner
     }
@@ -103,7 +101,8 @@ impl Map {
                 let state = status.get(&name).cloned().unwrap_or_default();
                 pin.output_mut()
                     .get_or_insert_with(|| Output::new_default(format!("{name}.nix")));
-                // .unwrap_or_else(|| Output::new_default(dir.join(format!("{name}.nix"))));
+                // .unwrap_or_else(||
+                // Output::new_default(dir.join(format!("{name}.nix"))));
                 let rec = Record { pin, state };
                 (name, rec)
             })

@@ -4,16 +4,15 @@ mod check;
 mod run;
 mod update;
 
+pub use add::{Add, AddSource};
+pub use check::Check;
 use clap::Subcommand;
 use eyre::Result;
+pub use run::Run;
+pub use update::Update;
 
 use crate::cli::Cli;
 use crate::manifest::Outcome;
-
-pub use add::{Add, AddSource};
-pub use check::Check;
-pub use run::Run;
-pub use update::Update;
 
 #[derive(Debug, Clone, Subcommand)]
 pub enum Command {

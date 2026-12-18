@@ -1,11 +1,11 @@
 //! Follow a channel link.
 //!
 //! A channel url redirects to the real tarball. The version is in that url.
-//!
-use crate::sources::Source;
 use eyre::{Result, WrapErr};
 use serde::{Deserialize, Serialize};
 use ureq::ResponseExt;
+
+use crate::sources::Source;
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Channel {

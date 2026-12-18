@@ -3,13 +3,10 @@ use clap::Args;
 use eyre::Result;
 
 use super::run::Run;
-
-use crate::{
-    Mult,
-    cli::Cli,
-    manifest::{Manifest, Outcome},
-    sources::Source,
-};
+use crate::Mult;
+use crate::cli::Cli;
+use crate::manifest::{Manifest, Outcome};
+use crate::sources::Source;
 
 /// Check subcommand
 #[derive(Debug, Clone, Args)]

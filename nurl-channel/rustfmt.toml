@@ -1,0 +1,11 @@
+edition = "2024"
+indent_style = "Block"
+wrap_comments = true
+newline_style = "Unix"
+space_after_colon = false
+trailing_semicolon = true
+group_imports = "StdExternalCrate"
+reorder_impl_items = true
+reorder_imports = true
+reorder_modules = true
+imports_granularity = "Module"

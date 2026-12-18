@@ -8,13 +8,6 @@ in
 {
   options.${name} = {
     enable = mkDisableOption "add ${name} support";
-    package = {
-      enable = mkDisableOption "${name} in systemPackages";
-      alias = lib.mkOption {
-        description = ''replace the long "${name}" name, with an alias'';
-        type = with lib.types; nullOr str;
-        default = null;
-      };
-    };
+    package.enable = mkDisableOption "${name} in systemPackages";
   };
 }

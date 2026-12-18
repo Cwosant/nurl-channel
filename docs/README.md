@@ -1,12 +1,12 @@
 # nurl-channel
 
-[![build](https://github.com/MadMcCrow/nurl-channel/actions/workflows/cachix.yml/badge.svg)](https://github.com/MadMcCrow/nurl-channel/actions/workflows/cachix.yml)
+[![build](https://github.com/Cwosant/nurl-channel/actions/workflows/cachix.yml/badge.svg)](https://github.com/Cwosant/nurl-channel/actions/workflows/cachix.yml)
 
 nurl-channel is a pinning tool built around nurl that focuses on simplicity, written in Rust. It also aims at providing a sane way to provide a nixpkgs source for the `system` nixOS installation path (available since nixOS 26.05).
 
 ## usage
 
-you can run it by using `nix run github:MadMcCrow/nurl-channel -- [OPTIONS] <COMMAND>`
+you can run it by using `nix run github:Cwosant/nurl-channel -- [OPTIONS] <COMMAND>`
 
 Commands:
  * `add`     add a new source
@@ -28,13 +28,37 @@ here's how you can write it by hand :
 {
   "sources": {
     "nixpkgs": { "kind": "channel", "url": "https://channels.nixos.org/nixos-unstable/nixexprs.tar.xz" },
-    "pastry":  { "kind": "git", "url": "https://github.com/MadMcCrow/pastry", "branch": "main" }
+    "pastry":  { "kind": "git", "url": "https://github.com/Cwosant/pastry", "branch": "main" }
   }
 }
 ```
 Then run `nurl-channel update`. Each source writes `<name>.nix` next to the manifest. you can change that behaviour by adding an `output` field to the sources.
 
 As a safety the `.nix` files in the export directory that do not belong to any source are reported by `check` and `update` as `possibly orphaned input found`. Nothing is deleted automatically.                  Print version
+
+## example
+a complete `sources.json` might look like this:
+```json
+{
+  "schema": 1,
+  "sources": {
+    "nixpkgs": {
+      "kind": "channel",
+      "output": {
+        "fetcher": "builtins",
+        "path": "/etc/sources/nixpkgs.nix"
+      },
+      "url": "https://channels.nixos.org/nixos-unstable/nixexprs.tar.xz"
+    },
+  },
+  "status": {
+    "nixpkgs": {
+      "fetched": "https://releases.nixos.org/nixos/unstable/nixos-27.05pre1139489.a349d4b3ce42/nixexprs.tar.xz",
+      "last_updated": 1797190158
+    }
+  }
+}
+```
 
 ## substituters
 cached on cachix for x86_64-linux and MacOS

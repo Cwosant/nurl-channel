@@ -4,10 +4,8 @@ use clap::Args;
 use eyre::Result;
 
 use super::run::Run;
-use crate::{
-    cli::Cli,
-    manifest::{Manifest, Outcome},
-};
+use crate::cli::Cli;
+use crate::manifest::{Manifest, Outcome};
 
 #[derive(Debug, Clone, Args)]
 pub struct Update {

@@ -10,7 +10,7 @@ permissions:
 
 jobs:
   update:
-    uses: MadMcCrow/pastry/.github/workflows/update-flake-input.yml@main
+    uses: Cwosant/pastry/.github/workflows/update-flake-input.yml@main
     with:
       flake-inputs: nixpkgs
       auto-merge: true

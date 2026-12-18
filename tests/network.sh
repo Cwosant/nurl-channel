@@ -2,12 +2,14 @@
 # Network test: real github repo + real nixos channel.
 # Needs network access and `nix` in PATH
 
+PASTRY="https://github.com/Cwosant/pastry"
+
 set -u
 # shellcheck source=lib.sh
 . "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
 
 # add
-run 0 add pastry git https://github.com/MadMcCrow/pastry main
+run 0 add pastry git $PASTRY main
 run 0 add nixpkgs channel https://channels.nixos.org/nixos-unstable/nixexprs.tar.xz
 expect_file "$OUT/sources.json"
 
@@ -35,6 +37,6 @@ run 0 update
 # error paths
 run 1 check does-not-exist
 run 1 update does-not-exist
-run 1 add pastry git https://github.com/MadMcCrow/pastry main   # duplicate name
+run 1 add pastry git $PASTRY main   # duplicate name
 
 finish

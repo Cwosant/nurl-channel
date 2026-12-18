@@ -28,7 +28,7 @@ let
         inherit src;
         overrideVendorGitCheckout =
           ps: drv:
-          if lib.any (p: lib.hasPrefix "git+https://github.com/MadMcCrow/nurl" p.source) ps then
+          if lib.any (p: lib.hasPrefix "git+https://github.com/Cwosant/nurl" p.source) ps then
             drv.overrideAttrs (_: {
               src = nurl-src;
             })

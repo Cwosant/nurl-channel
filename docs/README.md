@@ -1,12 +1,12 @@
 # nurl-channel
 
-[![build](https://github.com/MadMcCrow/nurl-channel/actions/workflows/cachix.yml/badge.svg)](https://github.com/MadMcCrow/nurl-channel/actions/workflows/cachix.yml)
+[![build](https://github.com/Cwosant/nurl-channel/actions/workflows/cachix.yml/badge.svg)](https://github.com/Cwosant/nurl-channel/actions/workflows/cachix.yml)
 
 nurl-channel is a pinning tool built around nurl that focuses on simplicity, written in Rust. It also aims at providing a sane way to provide a nixpkgs source for the `system` nixOS installation path (available since nixOS 26.05).
 
 ## usage
 
-you can run it by using `nix run github:MadMcCrow/nurl-channel -- [OPTIONS] <COMMAND>`
+you can run it by using `nix run github:Cwosant/nurl-channel -- [OPTIONS] <COMMAND>`
 
 Commands:
  * `add`     add a new source
@@ -28,7 +28,7 @@ here's how you can write it by hand :
 {
   "sources": {
     "nixpkgs": { "kind": "channel", "url": "https://channels.nixos.org/nixos-unstable/nixexprs.tar.xz" },
-    "pastry":  { "kind": "git", "url": "https://github.com/MadMcCrow/pastry", "branch": "main" }
+    "pastry":  { "kind": "git", "url": "https://github.com/Cwosant/pastry", "branch": "main" }
   }
 }
 ```

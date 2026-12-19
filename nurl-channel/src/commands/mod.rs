@@ -25,7 +25,7 @@ pub enum Command {
 }
 
 impl Run for Command {
-    fn run(&self, cli: &Cli) -> Result<Outcome<String>> {
+    fn run(&self, cli:&Cli) -> Result<Outcome<String>> {
         match self {
             Self::Add(cmd) => cmd.run(cli),
             Self::Check(cmd) => cmd.run(cli),

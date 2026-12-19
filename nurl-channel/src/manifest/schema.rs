@@ -12,12 +12,12 @@ use crate::manifest::{Pin, Record};
 use crate::output::Output;
 
 /// current schema version
-pub(super) const SCHEMA_VERSION: u32 = 1;
+pub(super) const SCHEMA_VERSION:u32 = 1;
 
 type Migration = fn(&mut Value) -> Result<()>;
 
 /// MIGRATIONS[n] upgrades version n to n+1
-const MIGRATIONS: &[Migration] = &[
+const MIGRATIONS:&[Migration] = &[
     |_| Ok(()), // 0 -> 1 : layout unchanged, only adds the version
 ];
 
@@ -26,17 +26,17 @@ const MIGRATIONS: &[Migration] = &[
 #[serde(rename_all = "lowercase")]
 struct Raw {
     #[serde(default)]
-    schema: u32,
+    schema:u32,
     #[serde(default)]
-    sources: BTreeMap<String, Pin>,
+    sources:BTreeMap<String, Pin>,
     #[serde(default)]
-    status: BTreeMap<String, State>,
+    status:BTreeMap<String, State>,
 }
 
 #[derive(Clone)]
 pub(super) struct Map {
-    pub(super) inner: BTreeMap<String, Record>,
-    pub(super) schema: u32,
+    pub(super) inner:BTreeMap<String, Record>,
+    pub(super) schema:u32,
 }
 impl Deref for Map {
     type Target = BTreeMap<String, Record>;
@@ -51,17 +51,17 @@ impl DerefMut for Map {
     }
 }
 impl FromIterator<(String, Record)> for Map {
-    fn from_iter<I: IntoIterator<Item = (String, Record)>>(iter: I) -> Self {
+    fn from_iter<I:IntoIterator<Item = (String, Record)>>(iter:I) -> Self {
         Self {
-            inner: iter.into_iter().collect(),
-            schema: SCHEMA_VERSION,
+            inner:iter.into_iter().collect(),
+            schema:SCHEMA_VERSION,
         }
     }
 }
 
 impl Map {
     /// upgrade `raw` to `SCHEMA_VERSION`. returns true if it changed
-    fn migrate(raw: &mut Value) -> Result<bool> {
+    fn migrate(raw:&mut Value) -> Result<bool> {
         // may want to change that
         if !raw.is_object() {
             bail!("manifest must be a JSON object");
@@ -86,8 +86,8 @@ impl Map {
 
     /// parse some value text into a `BTreeMap` useable by Content
     /// returns true if the content was migrated and must be saved
-    pub(super) fn import(text: &Content) -> Result<(Self, bool)> {
-        let mut value: Value = text.0.clone();
+    pub(super) fn import(text:&Content) -> Result<(Self, bool)> {
+        let mut value:Value = text.0.clone();
         let migrated = Self::migrate(&mut value)?;
         let Raw {
             schema,
@@ -107,7 +107,7 @@ impl Map {
                 (name, rec)
             })
             .collect();
-        Ok((Self { inner: map, schema }, migrated))
+        Ok((Self { inner:map, schema }, migrated))
     }
 
     /// serialize
@@ -121,7 +121,7 @@ impl Map {
             status.insert(name.clone(), rec.state.clone());
         }
         let raw = Raw {
-            schema: self.schema,
+            schema:self.schema,
             sources,
             status,
         };

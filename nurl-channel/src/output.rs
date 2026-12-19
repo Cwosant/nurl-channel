@@ -12,45 +12,45 @@ use crate::sources::Source;
 use crate::write_atomic;
 
 /// format helper
-const FETCHER_REPLACE: &str = "[Fetcher]";
+const FETCHER_REPLACE:&str = "[Fetcher]";
 
 /// format like a `pkgs.callPackage XX.nix {}` importable nix function
-const NIX_PACKAGE_FORMAT: &str = "{pkgs,...} :\nwith pkgs;\n[Fetcher]";
+const NIX_PACKAGE_FORMAT:&str = "{pkgs,...} :\nwith pkgs;\n[Fetcher]";
 
 /// format like a `import XX.nix` source (nurl already add the "builtins.")
-const NIX_BUILTIN_FORMAT: &str = "[Fetcher]";
+const NIX_BUILTIN_FORMAT:&str = "[Fetcher]";
 
 /// A type we can export
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(tag = "fetcher", rename_all = "lowercase")]
 pub enum Output {
     /// output to a pkgs fetcher
-    Pkgs { path: PathBuf },
+    Pkgs { path:PathBuf },
     /// output to a builtins fetcher
-    Builtin { path: PathBuf },
+    Builtin { path:PathBuf },
 }
 
 /// defaults to an empty output name
 impl Default for Output {
     fn default() -> Self {
         Self::Pkgs {
-            path: PathBuf::default(),
+            path:PathBuf::default(),
         }
     }
 }
 
 impl Output {
     /// create an output
-    pub fn new_default(path: impl Into<PathBuf>) -> Self {
-        Self::Pkgs { path: path.into() }
+    pub fn new_default(path:impl Into<PathBuf>) -> Self {
+        Self::Pkgs { path:path.into() }
     }
 
     /// explicit default with CTR
-    pub fn new(path: impl Into<PathBuf>, use_builtins: bool) -> Self {
+    pub fn new(path:impl Into<PathBuf>, use_builtins:bool) -> Self {
         if use_builtins {
-            Self::Builtin { path: path.into() }
+            Self::Builtin { path:path.into() }
         } else {
-            Self::Pkgs { path: path.into() }
+            Self::Pkgs { path:path.into() }
         }
     }
 
@@ -68,7 +68,7 @@ impl Output {
     }
 
     /// Call nurl with source and revision
-    pub fn generate(&self, source: &impl Source, revision: &str) -> Result<String> {
+    pub fn generate(&self, source:&impl Source, revision:&str) -> Result<String> {
         let mut args = source.nurl_args(revision);
 
         if matches!(self, Self::Builtin { .. }) {
@@ -88,13 +88,13 @@ impl Output {
     }
 
     /// given a source, produce the output
-    pub fn write(&self, source: &impl Source, revision: &str) -> Result<()> {
+    pub fn write(&self, source:&impl Source, revision:&str) -> Result<()> {
         let text = self.generate(source, revision)?;
         write_atomic(self.filepath(), &text)
     }
 
     // check that the file correspond to the same output
-    pub fn check(&self, source: &impl Source, revision: &str) -> Result<()> {
+    pub fn check(&self, source:&impl Source, revision:&str) -> Result<()> {
         let content = fs::read_to_string(self.filepath())?;
         let text = self.generate(source, revision)?;
         if content.trim_end() == text.trim_end() {
@@ -107,7 +107,7 @@ impl Output {
 
 /// just return the inner path
 impl From<Output> for PathBuf {
-    fn from(output: Output) -> Self {
+    fn from(output:Output) -> Self {
         match output {
             Output::Pkgs { path } | Output::Builtin { path } => path,
         }

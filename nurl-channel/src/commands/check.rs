@@ -12,18 +12,18 @@ use crate::sources::Source;
 #[derive(Debug, Clone, Args)]
 pub struct Check {
     /// only this source
-    pub name: Option<String>,
+    pub name:Option<String>,
 
     /// exit with code 3 when an update is available
     #[arg(long)]
-    pub exit_code: bool,
+    pub exit_code:bool,
 }
 
 impl Run for Check {
     /// run command : check one source or all
-    fn run(&self, cli: &Cli) -> Result<Outcome<String>> {
+    fn run(&self, cli:&Cli) -> Result<Outcome<String>> {
         let manifest = Manifest::load(cli.manifest.clone(), None)?;
-        let names: Mult<&str> = match self.name.as_deref() {
+        let names:Mult<&str> = match self.name.as_deref() {
             Some(n) => vec![n],
             None => manifest.names(),
         }

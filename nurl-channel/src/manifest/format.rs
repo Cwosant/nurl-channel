@@ -33,7 +33,7 @@ impl DerefMut for Content {
 }
 
 impl Format {
-    pub fn from_path(path: &Path) -> Result<Self> {
+    pub fn from_path(path:&Path) -> Result<Self> {
         match path.extension().and_then(|e| e.to_str()) {
             Some("json") => Ok(Self::Json),
             #[cfg(feature = "toml")]
@@ -59,7 +59,7 @@ impl Format {
 
 impl Content {
     // turn the string into formatted text
-    pub fn parse(text: &str, format: &Format) -> Result<Self> {
+    pub fn parse(text:&str, format:&Format) -> Result<Self> {
         // build from format
         let res = Self(match format {
             Format::Json => serde_json::from_str(text)?,
@@ -74,7 +74,7 @@ impl Content {
     }
 
     /// try to auto detect format by trying each parser
-    pub fn try_parse(text: &str) -> Result<Self> {
+    pub fn try_parse(text:&str) -> Result<Self> {
         for format in Format::iter() {
             let result = Self::parse(text, &format);
             if result.is_ok() {
@@ -85,7 +85,7 @@ impl Content {
     }
 
     /// convert to string according to the desired format
-    pub fn to_string(&self, format: &Format) -> Result<String> {
+    pub fn to_string(&self, format:&Format) -> Result<String> {
         match format {
             Format::Json => Ok(serde_json::to_string_pretty(&self.0)?),
             #[cfg(feature = "toml")]
@@ -113,7 +113,7 @@ impl Content {
 impl TryFrom<&str> for Content {
     type Error = Report;
 
-    fn try_from(value: &str) -> Result<Self> {
+    fn try_from(value:&str) -> Result<Self> {
         Self::try_parse(value)
     }
 }
@@ -122,7 +122,7 @@ impl TryFrom<&str> for Content {
 impl TryFrom<&Content> for String {
     type Error = Report;
 
-    fn try_from(value: &Content) -> Result<Self> {
+    fn try_from(value:&Content) -> Result<Self> {
         value.try_to_string()
     }
 }

@@ -54,7 +54,7 @@ impl<T> Mult<T> {
     }
 }
 
-impl<T: Sync> Mult<T> {
+impl<T:Sync> Mult<T> {
     /// parallel iterator
     pub fn par_iter(&self) -> impl ParallelIterator<Item = &T> {
         self.as_slice().par_iter()
@@ -83,20 +83,20 @@ impl<'a, T> IntoIterator for &'a Mult<T> {
 }
 
 impl<T> From<T> for Mult<T> {
-    fn from(value: T) -> Self {
+    fn from(value:T) -> Self {
         Self::One(value)
     }
 }
 
 impl<T> From<Vec<T>> for Mult<T> {
-    fn from(value: Vec<T>) -> Self {
+    fn from(value:Vec<T>) -> Self {
         Self::Many(value)
     }
 }
 
 // add support for collect
 impl<T> FromIterator<T> for Mult<T> {
-    fn from_iter<I: IntoIterator<Item = T>>(iter: I) -> Self {
+    fn from_iter<I:IntoIterator<Item = T>>(iter:I) -> Self {
         let mut iter = iter.into_iter();
         match iter.next() {
             None => Self::Many(Vec::new()),
@@ -122,7 +122,7 @@ pub fn timestamp() -> u64 {
 }
 
 /// write in two steps : first write a temp file and then swap
-pub fn write_atomic(path: &Path, text: &str) -> Result<()> {
+pub fn write_atomic(path:&Path, text:&str) -> Result<()> {
     let mut tmp = path.as_os_str().to_owned();
     tmp.push(".tmp");
     let tmp = PathBuf::from(tmp);
@@ -134,7 +134,7 @@ pub fn write_atomic(path: &Path, text: &str) -> Result<()> {
 /// check that an output name is valid.
 /// TODO : add fixing name
 /// TODO : add path equivalent
-pub fn check_name(name: &str) -> Result<&str> {
+pub fn check_name(name:&str) -> Result<&str> {
     let valid = !name.is_empty()
         && name
             .chars()
@@ -150,8 +150,8 @@ pub fn check_name(name: &str) -> Result<&str> {
 }
 
 /// `.nix` files in `dir` that no source of the manifest writes to
-pub fn find_orphans(manifest: &Manifest, dir: &Path) -> Result<Vec<PathBuf>> {
-    let known: HashSet<PathBuf> = manifest
+pub fn find_orphans(manifest:&Manifest, dir:&Path) -> Result<Vec<PathBuf>> {
+    let known:HashSet<PathBuf> = manifest
         .outputs()
         .iter()
         .filter_map(|p| fs::canonicalize(p).ok())
@@ -187,10 +187,10 @@ pub fn update(manifest: &mut Manifest, names: Vec<String>) -> Result<bool> {
 /// add a new source to the state file. creates the directory and file if
 /// needed.
 pub fn add(
-    manifest: &mut Manifest,
-    name: &str,
-    mut source: Pin,
-    output: impl Into<Output>,
+    manifest:&mut Manifest,
+    name:&str,
+    mut source:Pin,
+    output:impl Into<Output>,
 ) -> Result<()> {
     // the name becomes a file name
     *source.output_mut() = Some(output.into());

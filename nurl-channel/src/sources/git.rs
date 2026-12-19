@@ -10,28 +10,28 @@ use crate::sources::Source;
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Git {
     /// repository url
-    pub url: String,
+    pub url:String,
     /// branch to follow
     #[serde(skip_serializing_if = "Option::is_none")]
-    pub branch: Option<String>,
+    pub branch:Option<String>,
 }
 
 impl Git {
     /// create a git source directly
-    pub fn new(url: &str, branch: Option<&str>) -> Self {
+    pub fn new(url:&str, branch:Option<&str>) -> Self {
         match branch {
             Some(ref x) => Self {
-                url: url.to_string(),
-                branch: Some(x.to_string()),
+                url:url.to_string(),
+                branch:Some(x.to_string()),
             },
             None => match extract_branch(url) {
                 Some(x) => Self {
-                    url: url.to_string(),
-                    branch: Some(x),
+                    url:url.to_string(),
+                    branch:Some(x),
                 },
                 None => Self {
-                    url: url.to_string(),
-                    branch: get_default_branch(url).ok(),
+                    url:url.to_string(),
+                    branch:get_default_branch(url).ok(),
                 },
             },
         }
@@ -57,7 +57,7 @@ impl Source for Git {
         Ok(rev)
     }
 
-    fn nurl_args(&self, rev: &str) -> Vec<String> {
+    fn nurl_args(&self, rev:&str) -> Vec<String> {
         vec![self.url.clone(), rev.to_owned()]
     }
 
@@ -71,11 +71,11 @@ impl Source for Git {
 }
 
 /// helper function to extract branch from url
-fn extract_branch(url: &str) -> Option<String> {
+fn extract_branch(url:&str) -> Option<String> {
     let parsed = Url::parse(url).ok()?;
 
     let host = parsed.host_str()?;
-    let segments: Vec<&str> = parsed.path_segments()?.collect();
+    let segments:Vec<&str> = parsed.path_segments()?.collect();
 
     let marker = match host {
         "github.com" => &["tree"][..],
@@ -93,7 +93,7 @@ fn extract_branch(url: &str) -> Option<String> {
         .map(|branch| branch.to_string())
 }
 
-fn get_default_branch(url: &str) -> Result<String> {
+fn get_default_branch(url:&str) -> Result<String> {
     let mut remote = Remote::create_detached(url)?;
     remote.connect(Direction::Fetch)?;
     let buf = remote.default_branch()?;

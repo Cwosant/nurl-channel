@@ -61,6 +61,28 @@
         "type": "github"
       }
     },
+    "fenix": {
+      "inputs": {
+        "nixpkgs": [
+          "pastry",
+          "nixpkgs"
+        ],
+        "rust-analyzer-src": "rust-analyzer-src"
+      },
+      "locked": {
+        "lastModified": 1797680641,
+        "narHash": "sha256-ZgJz5AD6STjIQJTVe7MnEJkpyx2/gjllHXcUP2Btsvc=",
+        "owner": "nix-community",
+        "repo": "fenix",
+        "rev": "3189ba8a6bbdaf19c2cf99b972e4680e8655beda",
+        "type": "github"
+      },
+      "original": {
+        "owner": "nix-community",
+        "repo": "fenix",
+        "type": "github"
+      }
+    },
     "flake-compat": {
       "flake": false,
       "locked": {
@@ -328,6 +350,7 @@
     "pastry": {
       "inputs": {
         "devenv": "devenv",
+        "fenix": "fenix",
         "flake-compat": "flake-compat_2",
         "flake-parts": "flake-parts_2",
         "git-hooks-nix": "git-hooks-nix",
@@ -338,11 +361,11 @@
         "treefmt-nix": "treefmt-nix_2"
       },
       "locked": {
-        "lastModified": 1797676716,
-        "narHash": "sha256-rS672WMCNQsg7eVf+OsAgSVs1mgheAwTJL+fiG9n8vg=",
+        "lastModified": 1797720584,
+        "narHash": "sha256-UaV6lSoTZvQ1aLW0w0EyIdODG1AqmqF/vXNCntI7sm8=",
         "owner": "Cwosant",
         "repo": "pastry",
-        "rev": "676d463e77026a0d03c4ebff20a3244feb24fc7a",
+        "rev": "b4030650367b7d4d0f4b9e0238086efa45f4331d",
         "type": "github"
       },
       "original": {
@@ -356,8 +379,24 @@
         "crane": "crane",
         "nixpkgs": "nixpkgs",
         "nurl": "nurl",
-        "pastry": "pastry",
-        "rust-overlay": "rust-overlay_2"
+        "pastry": "pastry"
+      }
+    },
+    "rust-analyzer-src": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1797621002,
+        "narHash": "sha256-TrXq9gX+OQikfxid7TispJyHkNJ7S0rD/mKTi2stRks=",
+        "owner": "rust-lang",
+        "repo": "rust-analyzer",
+        "rev": "04c127c1e851ed20238566e3c131d7097a664766",
+        "type": "github"
+      },
+      "original": {
+        "owner": "rust-lang",
+        "ref": "nightly",
+        "repo": "rust-analyzer",
+        "type": "github"
       }
     },
     "rust-overlay": {
@@ -374,26 +413,6 @@
         "owner": "oxalica",
         "repo": "rust-overlay",
         "rev": "c7e9d512653a35ef4d5879c3df4d44d7b78d0e6d",
-        "type": "github"
-      },
-      "original": {
-        "owner": "oxalica",
-        "repo": "rust-overlay",
-        "type": "github"
-      }
-    },
-    "rust-overlay_2": {
-      "inputs": {
-        "nixpkgs": [
-          "nixpkgs"
-        ]
-      },
-      "locked": {
-        "lastModified": 1797666009,
-        "narHash": "sha256-gPhZtT84P9Pfr4iiGoQPn3jgxgXrdl/mejqc9wBjgiU=",
-        "owner": "oxalica",
-        "repo": "rust-overlay",
-        "rev": "de366177c8e99842f0abb5cc74fcff8dadda5e9e",
         "type": "github"
       },
       "original": {

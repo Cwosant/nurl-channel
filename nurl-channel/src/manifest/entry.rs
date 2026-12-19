@@ -1,12 +1,11 @@
 //! Define tools for manifest operations
 
-use super::pin::{Pin, Record};
-use crate::{
-    Output, check_name,
-    sources::{Channel, Git, Source},
-};
 use eyre::Result;
 use url::Url;
+
+use super::pin::{Pin, Record};
+use crate::sources::{Channel, Git, Source};
+use crate::{Output, check_name};
 
 /// The status of a manifest Entry
 #[derive(Clone)]
@@ -45,7 +44,7 @@ impl<T> Outcome<T> {
         Ok(self.into_inner())
     }
 
-    pub fn map<U>(self, f: impl FnOnce(T) -> U) -> Outcome<U> {
+    pub fn map<U>(self, f:impl FnOnce(T) -> U) -> Outcome<U> {
         match self {
             Self::Change(x) => Outcome::Change(f(x)),
             Self::NoChange(x) => Outcome::NoChange(f(x)),
@@ -55,14 +54,14 @@ impl<T> Outcome<T> {
 
 /// a named struct to represent a pair in the manifest
 pub struct Entry {
-    pub name: String,
-    pub record: Record,
+    pub name:String,
+    pub record:Record,
 }
 
 impl Entry {
     /// create an entry from an url.
     /// auto detects git/github vs channel,etc...
-    pub fn try_from_url(name: &str, url: &str, output: Option<Output>) -> Result<Self> {
+    pub fn try_from_url(name:&str, url:&str, output:Option<Output>) -> Result<Self> {
         match Url::parse(url) {
             Ok(parsed) if parsed.host_str() == Some("channels.nixos.org") => {
                 Self::try_from_channel(name, url, output)
@@ -71,37 +70,37 @@ impl Entry {
         }
     }
 
-    pub fn try_from_channel(name: &str, url: &str, output: Option<Output>) -> Result<Self> {
+    pub fn try_from_channel(name:&str, url:&str, output:Option<Output>) -> Result<Self> {
         // create a git based record and pass to try_new
         Self::try_new(
             name,
             &Record::new(Pin::Channel {
-                source: Channel::new(url),
+                source:Channel::new(url),
                 output,
             }),
         )
     }
 
     pub fn try_from_git(
-        name: &str,
-        url: &str,
-        branch: Option<&str>,
-        output: Option<Output>,
+        name:&str,
+        url:&str,
+        branch:Option<&str>,
+        output:Option<Output>,
     ) -> Result<Self> {
         // create a git based record and pass to try_new
         Self::try_new(
             name,
             &Record::new(Pin::Git {
-                source: Git::new(url, branch),
+                source:Git::new(url, branch),
                 output,
             }),
         )
     }
 
-    pub fn try_new(name: &str, record: &Record) -> Result<Self> {
+    pub fn try_new(name:&str, record:&Record) -> Result<Self> {
         Ok(Self {
-            name: check_name(name)?.to_string(),
-            record: record.clone(),
+            name:check_name(name)?.to_string(),
+            record:record.clone(),
         })
     }
 

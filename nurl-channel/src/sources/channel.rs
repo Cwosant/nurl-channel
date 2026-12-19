@@ -10,14 +10,14 @@ use crate::sources::Source;
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Channel {
     /// channel link, e.g. <https://channels.nixos.org/nixos-26.05/nixexprs.tar.xz>
-    pub url: String,
+    pub url:String,
 }
 
 impl Channel {
     /// shortcut ctr
-    pub fn new(url: &str) -> Self {
+    pub fn new(url:&str) -> Self {
         Self {
-            url: url.to_string(),
+            url:url.to_string(),
         }
     }
 }
@@ -37,7 +37,7 @@ impl Source for Channel {
     }
 
     /// `nurl` will pick fetchzip
-    fn nurl_args(&self, rev: &str) -> Vec<String> {
+    fn nurl_args(&self, rev:&str) -> Vec<String> {
         vec![rev.to_owned()]
     }
 

@@ -18,15 +18,15 @@ use crate::sources::{Channel, Git, Source};
 pub enum Pin {
     Git {
         #[serde(flatten)]
-        source: Git,
+        source:Git,
         #[serde(skip_serializing_if = "Option::is_none")]
-        output: Option<Output>,
+        output:Option<Output>,
     },
     Channel {
         #[serde(flatten)]
-        source: Channel,
+        source:Channel,
         #[serde(skip_serializing_if = "Option::is_none")]
-        output: Option<Output>,
+        output:Option<Output>,
     },
 }
 
@@ -53,7 +53,7 @@ impl Source for Pin {
         }
     }
 
-    fn nurl_args(&self, latest: &str) -> Vec<String> {
+    fn nurl_args(&self, latest:&str) -> Vec<String> {
         match self {
             Self::Git { source, .. } => source.nurl_args(latest),
             Self::Channel { source, .. } => source.nurl_args(latest),
@@ -69,15 +69,18 @@ impl Source for Pin {
 }
 
 impl From<AddSource> for Pin {
-    fn from(source: AddSource) -> Self {
+    fn from(source:AddSource) -> Self {
         match source {
             AddSource::Channel { url } => Self::Channel {
-                source: Channel { url },
-                output: None,
+                source:Channel { url },
+                output:None,
             },
             AddSource::Git { url, branch } => Self::Git {
-                source: Git { url, branch : Some(branch) },
-                output: None,
+                source:Git {
+                    url,
+                    branch:Some(branch),
+                },
+                output:None,
             },
         }
     }
@@ -85,7 +88,7 @@ impl From<AddSource> for Pin {
 
 // serde requires a reference here
 #[allow(clippy::trivially_copy_pass_by_ref)]
-const fn is_zero(n: &u64) -> bool {
+const fn is_zero(n:&u64) -> bool {
     *n == 0
 }
 
@@ -96,13 +99,13 @@ const fn is_zero(n: &u64) -> bool {
 pub struct State {
     /// what was fetched last
     #[serde(skip_serializing_if = "Option::is_none")]
-    pub fetched: Option<String>,
+    pub fetched:Option<String>,
     /// last time (since EPOCH) that we updated this source
     #[serde(skip_serializing_if = "is_zero")]
-    pub last_updated: u64,
+    pub last_updated:u64,
     /// extra data, added by other programs
     #[serde(skip_serializing_if = "BTreeMap::is_empty")]
-    pub metadata: BTreeMap<String, Value>,
+    pub metadata:BTreeMap<String, Value>,
 }
 
 /// Record regroups the source and its current status
@@ -111,17 +114,17 @@ pub struct State {
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Record {
     /// what we store
-    pub pin: Pin,
+    pub pin:Pin,
     /// current status
-    pub state: State,
+    pub state:State,
 }
 
 impl Record {
     /// CTR
-    pub fn new(pin: impl Into<Pin>) -> Self {
+    pub fn new(pin:impl Into<Pin>) -> Self {
         Self {
-            pin: pin.into(),
-            state: State::default(),
+            pin:pin.into(),
+            state:State::default(),
         }
     }
 }

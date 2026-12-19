@@ -26,7 +26,7 @@ use crate::sources::Source;
 use crate::{Mult, timestamp, write_atomic};
 
 /// default name of the manifest file
-const MANIFEST_FILE: &str = "sources.json";
+const MANIFEST_FILE:&str = "sources.json";
 
 // type alias for shorter names
 type ReadGuard<'a> = RwLockReadGuard<'a, Record>;
@@ -34,8 +34,8 @@ type ReadGuard<'a> = RwLockReadGuard<'a, Record>;
 // type WriteGuard<'a> = RwLockWriteGuard<'a, Record>;
 
 /// fix a manifest file path
-fn file_path(in_path: impl Into<PathBuf>) -> PathBuf {
-    let path: PathBuf = in_path.into();
+fn file_path(in_path:impl Into<PathBuf>) -> PathBuf {
+    let path:PathBuf = in_path.into();
     // canonicalize fails if the file does not exist yet : keep the path as is
     let path = path.canonicalize().unwrap_or(path);
     if path.is_dir() {
@@ -48,28 +48,28 @@ fn file_path(in_path: impl Into<PathBuf>) -> PathBuf {
 /// a representation of a file that contains Sources
 pub struct Manifest {
     /// Where it is
-    pub path: Option<PathBuf>,
+    pub path:Option<PathBuf>,
 
     /// each Record, by name
-    map: BTreeMap<String, RwLock<Record>>,
+    map:BTreeMap<String, RwLock<Record>>,
 
     /// current version in use
-    schema: u32,
+    schema:u32,
 }
 
 impl Manifest {
     /// create new manifest object, from path
-    fn new(in_path: impl Into<PathBuf>) -> Self {
+    fn new(in_path:impl Into<PathBuf>) -> Self {
         let path = file_path(in_path);
         Self {
-            path: Some(path),
-            map: BTreeMap::new(),
-            schema: SCHEMA_VERSION,
+            path:Some(path),
+            map:BTreeMap::new(),
+            schema:SCHEMA_VERSION,
         }
     }
 
     /// read from file, fails if file does not exist
-    pub fn load(in_path: impl Into<PathBuf>, format: Option<Format>) -> Result<Self> {
+    pub fn load(in_path:impl Into<PathBuf>, format:Option<Format>) -> Result<Self> {
         let pb = file_path(in_path);
         if !pb.exists() {
             return Err(eyre!("path {} is not valid", pb.display()));
@@ -86,7 +86,7 @@ impl Manifest {
     }
 
     /// choose between load automatically
-    pub fn load_or_new(in_path: impl Into<PathBuf>) -> Self {
+    pub fn load_or_new(in_path:impl Into<PathBuf>) -> Self {
         let pb = file_path(in_path);
         match Self::load(&pb, None) {
             Ok(x) => x, // pass
@@ -96,13 +96,13 @@ impl Manifest {
 
     /// parse a string into a manifest
     /// `Change` if the content was migrated and must be saved
-    pub fn import(text: &str, format: &Format) -> Result<Outcome<Self>> {
+    pub fn import(text:&str, format:&Format) -> Result<Outcome<Self>> {
         let value = Content::parse(text, format)?;
         let (map, migrated) = Map::import(&value)?;
         let schema = map.schema;
         let manifest = Self {
-            path: None,
-            map: map
+            path:None,
+            map:map
                 .par_iter()
                 .map(|(n, r)| (n.clone(), RwLock::new(r.clone())))
                 .collect(),
@@ -115,14 +115,14 @@ impl Manifest {
         })
     }
 
-    pub fn export(&self, format: &Format) -> Result<String> {
-        let map: Map = Map {
-            inner: self
+    pub fn export(&self, format:&Format) -> Result<String> {
+        let map:Map = Map {
+            inner:self
                 .map
                 .iter()
                 .map(|(n, lock)| (n.clone(), lock.read().unwrap().clone()))
                 .collect(),
-            schema: self.schema,
+            schema:self.schema,
         };
         let text = map.export()?;
         text.to_string(format)
@@ -139,13 +139,13 @@ impl Manifest {
     }
 
     /// read an entry (and copy it)
-    pub fn find(&self, name: &str) -> Result<Entry> {
+    pub fn find(&self, name:&str) -> Result<Entry> {
         self.find_or(name, eyre!("could not find entry {name}"))
             .map(|x| Entry::try_new(name, &x))?
     }
 
     /// helper for finding entries
-    fn find_or(&self, name: &str, err: Report) -> Result<ReadGuard<'_>> {
+    fn find_or(&self, name:&str, err:Report) -> Result<ReadGuard<'_>> {
         let rec = self
             .map
             .get(name)
@@ -157,7 +157,7 @@ impl Manifest {
 
     /// Check that a pin has an update.
     /// `Some(entry)` if an update is available
-    fn check_one(&self, name: &str) -> Result<Option<Entry>> {
+    fn check_one(&self, name:&str) -> Result<Option<Entry>> {
         let ro = self.find_or(name, eyre!("failed to retrieve {name}"))?;
         let rec = &*ro;
         let res = Entry::try_new(name, rec)?;
@@ -175,7 +175,7 @@ impl Manifest {
     }
 
     /// entries that have an update available
-    pub fn check(&self, names: Mult<&str>) -> Result<Mult<Entry>> {
+    pub fn check(&self, names:Mult<&str>) -> Result<Mult<Entry>> {
         let results = names
             .par_iter()
             .map(|n| self.check_one(n))
@@ -189,11 +189,7 @@ impl Manifest {
     ///
     /// * `name` - the name of the entry we want to edit
     /// * `op`   - closure to edit the entry
-    pub fn edit(
-        &self,
-        name: &str,
-        op: impl Fn(&mut Record) -> Result<()>,
-    ) -> Result<Outcome<Entry>> {
+    pub fn edit(&self, name:&str, op:impl Fn(&mut Record) -> Result<()>) -> Result<Outcome<Entry>> {
         let mut rec = self
             .map
             .get(name)
@@ -217,7 +213,7 @@ impl Manifest {
     /// * `name` - the name of the entry we want to update/edit
     /// * `rev` - optionally the revision to use. if not provided, we just
     ///   update the entry to latest
-    fn update_one(&self, name: &str, rev: Option<String>) -> Result<Outcome<Entry>> {
+    fn update_one(&self, name:&str, rev:Option<String>) -> Result<Outcome<Entry>> {
         self.edit(name, |rec| {
             // get new revision
             let new_rev = match &rev {
@@ -243,11 +239,8 @@ impl Manifest {
 
     /// update with revision parameters
     /// the result only holds the entries that changed
-    pub fn update(
-        &mut self,
-        entries: Mult<(&str, Option<String>)>,
-    ) -> Result<Outcome<Mult<Entry>>> {
-        let results: Vec<Result<Outcome<Entry>>> = entries
+    pub fn update(&mut self, entries:Mult<(&str, Option<String>)>) -> Result<Outcome<Mult<Entry>>> {
+        let results:Vec<Result<Outcome<Entry>>> = entries
             .par_iter()
             .map(|(n, v)| self.update_one(n, v.clone()))
             .collect();
@@ -260,7 +253,7 @@ impl Manifest {
             }
         }
         let any = !changed.is_empty();
-        let changed: Mult<Entry> = changed.into();
+        let changed:Mult<Entry> = changed.into();
         Ok(if any {
             Change(changed)
         } else {
@@ -269,7 +262,7 @@ impl Manifest {
     }
 
     /// add new sources. fails if a name is taken or a source cannot be fetched
-    pub fn insert(&mut self, entries: Mult<Entry>) -> Result<Outcome<Mult<Entry>>> {
+    pub fn insert(&mut self, entries:Mult<Entry>) -> Result<Outcome<Mult<Entry>>> {
         for entry in &entries {
             match self.map.entry(entry.name.clone()) {
                 btree_map::Entry::Occupied(_) => {
@@ -281,7 +274,7 @@ impl Manifest {
             }
         }
 
-        let to_update: Vec<(&str, Option<String>)> =
+        let to_update:Vec<(&str, Option<String>)> =
             entries.iter().map(|e| (e.name.as_str(), None)).collect();
 
         // remove the entries if it fails
@@ -296,7 +289,7 @@ impl Manifest {
     }
 
     /// remove a source. fails if the name doesn't exist. return previous result
-    pub fn remove(&mut self, name: &str) -> Result<Entry> {
+    pub fn remove(&mut self, name:&str) -> Result<Entry> {
         let removed_lock = self
             .map
             .remove(name)
@@ -304,8 +297,8 @@ impl Manifest {
         let removed = removed_lock.read().unwrap().clone();
         self.save()?;
         Ok(Entry {
-            name: name.to_string(),
-            record: removed,
+            name:name.to_string(),
+            record:removed,
         })
     }
 

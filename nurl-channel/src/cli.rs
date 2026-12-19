@@ -20,10 +20,10 @@ pub struct Cli {
         env = "NURL_CHANNEL_MANIFEST",
         default_value = "sources.json"
     )]
-    pub manifest: PathBuf,
+    pub manifest:PathBuf,
 
     #[command(subcommand)]
-    pub command: Command,
+    pub command:Command,
 }
 
 impl Cli {

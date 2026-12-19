@@ -849,6 +849,7 @@ dependencies = [
  "serde_yaml_ng",
  "toml",
  "ureq",
+ "url",
 ]
 
 [[package]]

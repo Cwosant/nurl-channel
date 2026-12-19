@@ -76,7 +76,7 @@ impl From<AddSource> for Pin {
                 output: None,
             },
             AddSource::Git { url, branch } => Self::Git {
-                source: Git { url, branch },
+                source: Git { url, branch : Some(branch) },
                 output: None,
             },
         }

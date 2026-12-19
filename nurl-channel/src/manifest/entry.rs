@@ -1,10 +1,12 @@
 //! Define tools for manifest operations
 
+use super::pin::{Pin, Record};
+use crate::{
+    Output, check_name,
+    sources::{Channel, Git, Source},
+};
 use eyre::Result;
-
-use super::pin::Record;
-use crate::check_name;
-use crate::sources::Source;
+use url::Url;
 
 /// The status of a manifest Entry
 #[derive(Clone)]
@@ -58,6 +60,44 @@ pub struct Entry {
 }
 
 impl Entry {
+    /// create an entry from an url.
+    /// auto detects git/github vs channel,etc...
+    pub fn try_from_url(name: &str, url: &str, output: Option<Output>) -> Result<Self> {
+        match Url::parse(url) {
+            Ok(parsed) if parsed.host_str() == Some("channels.nixos.org") => {
+                Self::try_from_channel(name, url, output)
+            }
+            _ => Self::try_from_git(name, url, None, output),
+        }
+    }
+
+    pub fn try_from_channel(name: &str, url: &str, output: Option<Output>) -> Result<Self> {
+        // create a git based record and pass to try_new
+        Self::try_new(
+            name,
+            &Record::new(Pin::Channel {
+                source: Channel::new(url),
+                output,
+            }),
+        )
+    }
+
+    pub fn try_from_git(
+        name: &str,
+        url: &str,
+        branch: Option<&str>,
+        output: Option<Output>,
+    ) -> Result<Self> {
+        // create a git based record and pass to try_new
+        Self::try_new(
+            name,
+            &Record::new(Pin::Git {
+                source: Git::new(url, branch),
+                output,
+            }),
+        )
+    }
+
     pub fn try_new(name: &str, record: &Record) -> Result<Self> {
         Ok(Self {
             name: check_name(name)?.to_string(),

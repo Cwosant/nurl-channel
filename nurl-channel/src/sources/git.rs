@@ -3,6 +3,7 @@
 use eyre::{Result, eyre};
 use git2::{Direction, Remote};
 use serde::{Deserialize, Serialize};
+use url::Url;
 
 use crate::sources::Source;
 
@@ -11,7 +12,30 @@ pub struct Git {
     /// repository url
     pub url: String,
     /// branch to follow
-    pub branch: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub branch: Option<String>,
+}
+
+impl Git {
+    /// create a git source directly
+    pub fn new(url: &str, branch: Option<&str>) -> Self {
+        match branch {
+            Some(ref x) => Self {
+                url: url.to_string(),
+                branch: Some(x.to_string()),
+            },
+            None => match extract_branch(url) {
+                Some(x) => Self {
+                    url: url.to_string(),
+                    branch: Some(x),
+                },
+                None => Self {
+                    url: url.to_string(),
+                    branch: get_default_branch(url).ok(),
+                },
+            },
+        }
+    }
 }
 
 impl Source for Git {
@@ -19,13 +43,17 @@ impl Source for Git {
     fn latest(&self) -> Result<String> {
         let mut remote = Remote::create_detached(self.url.as_str())?;
         remote.connect(Direction::Fetch)?;
-        let wanted = format!("refs/heads/{}", self.branch);
+        let branch = match self.branch {
+            Some(ref x) => x,
+            None => &get_default_branch(&self.url)?,
+        };
+        let wanted = format!("refs/heads/{}", branch);
         let rev = remote
             .list()?
             .iter()
             .find(|head| head.name() == wanted)
             .map(|head| head.oid().to_string())
-            .ok_or_else(|| eyre!("branch {} not found in {}", self.branch, self.url))?;
+            .ok_or_else(|| eyre!("branch {} not found in {}", branch, self.url))?;
         Ok(rev)
     }
 
@@ -40,4 +68,36 @@ impl Source for Git {
             .unwrap_or(&self.url)
             .trim_end_matches(".git")
     }
+}
+
+/// helper function to extract branch from url
+fn extract_branch(url: &str) -> Option<String> {
+    let parsed = Url::parse(url).ok()?;
+
+    let host = parsed.host_str()?;
+    let segments: Vec<&str> = parsed.path_segments()?.collect();
+
+    let marker = match host {
+        "github.com" => &["tree"][..],
+        "gitlab.com" => &["-", "tree"][..],
+        _ => return None,
+    };
+
+    let pos = segments
+        .windows(marker.len())
+        .position(|window| window == marker)?;
+
+    segments
+        .get(pos + marker.len())
+        .filter(|branch| !branch.is_empty())
+        .map(|branch| branch.to_string())
+}
+
+fn get_default_branch(url: &str) -> Result<String> {
+    let mut remote = Remote::create_detached(url)?;
+    remote.connect(Direction::Fetch)?;
+    let buf = remote.default_branch()?;
+    let default_branch =
+        std::str::from_utf8(&buf).map_err(|_| git2::Error::from_str("Invalid branch name"))?;
+    Ok(default_branch.to_string())
 }

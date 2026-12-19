@@ -13,6 +13,15 @@ pub struct Channel {
     pub url: String,
 }
 
+impl Channel {
+    /// shortcut ctr
+    pub fn new(url: &str) -> Self {
+        Self {
+            url: url.to_string(),
+        }
+    }
+}
+
 impl Source for Channel {
     /// Follow the redirections and return the final url
     fn latest(&self) -> Result<String> {

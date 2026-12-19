@@ -36,7 +36,9 @@ impl Format {
     pub fn from_path(path: &Path) -> Result<Self> {
         match path.extension().and_then(|e| e.to_str()) {
             Some("json") => Ok(Self::Json),
+            #[cfg(feature = "toml")]
             Some("toml") => Ok(Self::Toml),
+            #[cfg(feature = "yaml")]
             Some("yaml" | "yml") => Ok(Self::Yaml),
             other => bail!("unsupported manifest format: {other:?}"),
         }

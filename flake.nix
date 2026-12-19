@@ -17,11 +17,6 @@
       url = "github:Cwosant/nurl";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-    # required by devenv for nightly rust
-    rust-overlay = {
-      url = "github:oxalica/rust-overlay";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
   };
 
   # add our cache as substituters
@@ -48,7 +43,8 @@
       ++ builtins.attrValues pastry.flakeModules;
       # set pastry
       pastry = {
-        # format with rust
+        # rust support
+        rust.enable = true;
         fmt.extraConfig.programs.rustfmt.enable = true;
         # add nurl-channel as output
         packages = {

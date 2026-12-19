@@ -46,7 +46,14 @@ impl Format {
 
     /// static function to help create iterators
     pub fn iter() -> impl Iterator<Item = Self> {
-        [Self::Json, Self::Toml, Self::Yaml].iter().copied()
+        [
+            Self::Json,
+            #[cfg(feature = "toml")]
+            Self::Toml,
+            #[cfg(feature = "yaml")]
+            Self::Yaml,
+        ]
+        .into_iter()
     }
 }
 

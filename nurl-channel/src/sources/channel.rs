@@ -3,8 +3,8 @@
 //! A channel url redirects to the real tarball. The version is in that url.
 use eyre::{Result, WrapErr};
 use serde::{Deserialize, Serialize};
+use nurl::tls_agent;
 use ureq::ResponseExt;
-
 use crate::sources::Source;
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -27,7 +27,7 @@ impl Source for Channel {
     fn latest(&self) -> Result<String> {
         let mut attempt = 1;
         loop {
-            match ureq::head(&self.url).call() {
+            match tls_agent().head(&self.url).call() {
                 Ok(response) => return Ok(response.get_uri().to_string()),
                 // transient network errors (broken pipe, reset) : try again
                 Err(ureq::Error::Io(_)) if attempt < 3 => attempt += 1,

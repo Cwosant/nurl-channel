@@ -11,7 +11,6 @@ toml = ["dep:toml"]
 small = [] # disable formats other than json
 
 [dependencies]
-clap = { version = "4", features = ["derive", "env"] }
 eyre = "0.6"
 git2 = { version = "0.20", default-features = false, features = ["https"] }
 nurl = { git = "https://github.com/Cwosant/nurl", branch = "main" }
@@ -20,8 +19,13 @@ serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 serde_yaml_ng = { version = "0.10", optional = true }
 toml = { version = "1.2.3", optional = true }
-ureq = "3"
+ureq = { version = "3", default-features = false, features = ["native-tls"] }
 url = "2"
+
+[dependencies.clap]
+version = "4"
+default-features = false
+features = ["derive", "env", "std", "help", "usage", "error-context", "suggestions"]
 
 [profile.release]
 opt-level = 3 # optimise for speed with 2,3, for size with "s"

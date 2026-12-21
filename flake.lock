@@ -334,11 +334,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1797341428,
-        "narHash": "sha256-0nqAZcOyjTu4c/j7/BiZ/6TtrZzRh4M9EyI5360bpmQ=",
+        "lastModified": 1797812185,
+        "narHash": "sha256-up4u1GCOlYSAizTdzVdOzwGdjRcGgD0dWuhxskuO6CQ=",
         "owner": "Cwosant",
         "repo": "nurl",
-        "rev": "218b727f65f0f5c356fbce43d1e12cad161fdf0c",
+        "rev": "c72558af78f75c403c725410f41bfc12b02bd108",
         "type": "github"
       },
       "original": {
@@ -361,11 +361,11 @@
         "treefmt-nix": "treefmt-nix_2"
       },
       "locked": {
-        "lastModified": 1797720584,
-        "narHash": "sha256-UaV6lSoTZvQ1aLW0w0EyIdODG1AqmqF/vXNCntI7sm8=",
+        "lastModified": 1797811458,
+        "narHash": "sha256-Bf4SrTo7ctr1Dbo6mxq5paY876Mcc7zey46MB7IFC+E=",
         "owner": "Cwosant",
         "repo": "pastry",
-        "rev": "b4030650367b7d4d0f4b9e0238086efa45f4331d",
+        "rev": "cfb11442b875c4a4110ece998e571e73a997d473",
         "type": "github"
       },
       "original": {

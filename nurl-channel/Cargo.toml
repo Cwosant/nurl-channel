@@ -5,15 +5,18 @@ edition = "2024"
 description = "Track nixpkgs channels and git sources, and generate nurl fetcher files"
 
 [features]
-default = ["yaml", "toml"]
+default = ["yaml", "toml", "cli", "git2"]
+git2 = ["dep:git2"]
+cli = ["dep:clap"]
 yaml = ["dep:serde_yaml_ng"]
 toml = ["dep:toml"]
 small = [] # disable formats other than json
+# `git2` is an implicit feature: use libgit2 instead of the built-in
+# http client (needed for ssh:// and git:// remotes)
 
 [dependencies]
 eyre = "0.6"
-git2 = { version = "0.20", default-features = false, features = ["https"] }
-nurl = { git = "https://github.com/Cwosant/nurl", branch = "main" }
+nurl = { git = "https://github.com/Cwosant/nurl", branch = "main", default-features = false }
 rayon = "1.12.0"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
@@ -25,7 +28,14 @@ url = "2"
 [dependencies.clap]
 version = "4"
 default-features = false
-features = ["derive", "env", "std", "help", "usage", "error-context", "suggestions"]
+features = ["std", "derive", "cargo", "help", "usage", "error-context", "env", "suggestions"]
+optional = true
+
+[dependencies.git2]
+version = "0.20"
+default-features = false
+features = ["https"]
+optional = true
 
 [profile.release]
 opt-level = 3 # optimise for speed with 2,3, for size with "s"

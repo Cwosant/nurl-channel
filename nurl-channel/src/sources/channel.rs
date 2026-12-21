@@ -2,9 +2,10 @@
 //!
 //! A channel url redirects to the real tarball. The version is in that url.
 use eyre::{Result, WrapErr};
-use serde::{Deserialize, Serialize};
 use nurl::tls_agent;
+use serde::{Deserialize, Serialize};
 use ureq::ResponseExt;
+
 use crate::sources::Source;
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]

@@ -334,11 +334,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1797812185,
-        "narHash": "sha256-up4u1GCOlYSAizTdzVdOzwGdjRcGgD0dWuhxskuO6CQ=",
+        "lastModified": 1797883447,
+        "narHash": "sha256-iMvog+Kbp03JiqgxCfHrZQmOtZdjskHKxqNnszmyBAs=",
         "owner": "Cwosant",
         "repo": "nurl",
-        "rev": "c72558af78f75c403c725410f41bfc12b02bd108",
+        "rev": "47eb7a4c04c308bf56d13cdc4b02f71b495c40cc",
         "type": "github"
       },
       "original": {

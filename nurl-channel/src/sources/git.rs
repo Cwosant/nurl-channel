@@ -1,10 +1,8 @@
 //! Follow a branch of a git repository
 
 use eyre::{Result, eyre};
-use git2::{Direction, Remote};
 use serde::{Deserialize, Serialize};
 use url::Url;
-
 use crate::sources::Source;
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -41,20 +39,10 @@ impl Git {
 impl Source for Git {
     /// Same as `git ls-remote <url> refs/heads/<branch>`, without git.
     fn latest(&self) -> Result<String> {
-        let mut remote = Remote::create_detached(self.url.as_str())?;
-        remote.connect(Direction::Fetch)?;
-        let branch = match self.branch {
-            Some(ref x) => x,
-            None => &get_default_branch(&self.url)?,
-        };
-        let wanted = format!("refs/heads/{}", branch);
-        let rev = remote
-            .list()?
-            .iter()
-            .find(|head| head.name() == wanted)
-            .map(|head| head.oid().to_string())
-            .ok_or_else(|| eyre!("branch {} not found in {}", branch, self.url))?;
-        Ok(rev)
+        match self.branch {
+            Some(ref x) => remote_head(&self.url, x),
+            None => remote_head(&self.url, &get_default_branch(&self.url)?),
+        }
     }
 
     fn nurl_args(&self, rev:&str) -> Vec<String> {
@@ -93,11 +81,51 @@ fn extract_branch(url:&str) -> Option<String> {
         .map(|branch| branch.to_string())
 }
 
+// --- backend: libgit2 ------------------------------------------------------
+
+#[cfg(feature = "git2")]
+fn remote_head(url:&str, branch:&str) -> Result<String> {
+    use git2::{Direction, Remote};
+    let mut remote = Remote::create_detached(url)?;
+    remote.connect(Direction::Fetch)?;
+    let wanted = format!("refs/heads/{branch}");
+    remote
+        .list()?
+        .iter()
+        .find(|head| head.name() == wanted)
+        .map(|head| head.oid().to_string())
+        .ok_or_else(|| eyre!("branch {branch} not found in {url}"))
+}
+
+#[cfg(feature = "git2")]
 fn get_default_branch(url:&str) -> Result<String> {
+    use git2::{Direction, Remote};
     let mut remote = Remote::create_detached(url)?;
     remote.connect(Direction::Fetch)?;
     let buf = remote.default_branch()?;
-    let default_branch =
+    let name =
         std::str::from_utf8(&buf).map_err(|_| git2::Error::from_str("Invalid branch name"))?;
-    Ok(default_branch.to_string())
+    Ok(name.strip_prefix("refs/heads/").unwrap_or(name).to_string())
+}
+
+// --- backend: ureq ---------------------------------------------------------
+
+#[cfg(not(feature = "git2"))]
+fn remote_head(url:&str, branch:&str) -> Result<String> {
+    let wanted = format!("refs/heads/{branch}");
+    super::remote::ls_remote(url, &[&wanted])?
+        .into_iter()
+        .find(|r| r.name == wanted)
+        .map(|r| r.oid)
+        .ok_or_else(|| eyre!("branch {branch} not found in {url}"))
+}
+
+#[cfg(not(feature = "git2"))]
+fn get_default_branch(url:&str) -> Result<String> {
+    super::remote::ls_remote(url, &["HEAD"])?
+        .into_iter()
+        .find(|r| r.name == "HEAD")
+        .and_then(|r| r.symref)
+        .and_then(|s| s.strip_prefix("refs/heads/").map(str::to_owned))
+        .ok_or_else(|| eyre!("no default branch advertised by {url}"))
 }

@@ -1,8 +1,14 @@
 [package]
 name = "nurl-channel"
-version = "0.1.0"
+version = "0.1.1"
 edition = "2024"
 description = "Track nixpkgs channels and git sources, and generate nurl fetcher files"
+authors = ["MadMcCrow <noe.perard+cwosant@gmail.com>"]
+repository = "https://github.com/Cwosant/nurl-channel"
+license = "MIT"
+keywords = ["cli", "nix" ]
+categories = ["command-line-utilities"]
+# readme = "README.md" # readme is outside of source tree
 
 [features]
 default = ["yaml", "toml", "cli", "git2"]
@@ -11,8 +17,6 @@ cli = ["dep:clap"]
 yaml = ["dep:serde_yaml_ng"]
 toml = ["dep:toml"]
 small = [] # disable formats other than json
-# `git2` is an implicit feature: use libgit2 instead of the built-in
-# http client (needed for ssh:// and git:// remotes)
 
 [dependencies]
 eyre = "0.6"

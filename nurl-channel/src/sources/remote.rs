@@ -1,6 +1,20 @@
 //! minimal `git ls-remote` over smart http (protocol v2), without libgit2
 
 use eyre::{Result, WrapErr, bail, eyre};
+use ureq::Agent;
+
+/// create a minimal ureq Agent
+/// allows minimizing ureq
+fn tls_agent() -> Agent {
+    let config = Agent::config_builder()
+        .tls_config(
+            TlsConfig::builder()
+                .provider(TlsProvider::NativeTls)
+                .build(),
+        )
+        .build();
+    Agent::new_with_config(config)
+}
 
 /// a ref advertised by the remote
 pub struct Ref {
@@ -40,7 +54,7 @@ pub fn ls_remote(url:&str, prefixes:&[&str]) -> Result<Vec<Ref>> {
         bail!("only http(s) remotes are supported without the `git2` feature: {url}");
     }
     let base = url.trim_end_matches('/');
-    let agent = crate::agent();
+    let agent = tls_agent();
 
     // capability advertisement
     let endpoint = format!("{base}/info/refs?service=git-upload-pack");

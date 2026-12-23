@@ -59,6 +59,17 @@ a complete `sources.json` might look like this:
   }
 }
 ```
+Then you can use it in your `system.nix` entry like so :
+```nix
+# system.nix
+let
+nixpkgs = import /etc/sources/nixpkgs.nix;
+in
+import "${nixpkgs}/nixos" {
+  configuration = ./configuration.nix;
+}
+```
+then updating your system becomes trivial : just use nix-channel !
 
 ## substituters
 cached on cachix for x86_64-linux and MacOS
@@ -67,5 +78,4 @@ cached on cachix for x86_64-linux and MacOS
 we provide a nixOS module that automatically adds the substituter and a few helper functions
 
 ## License and contribution
-
-[Licensed under MIT](./LICENSE.md). Feel free to contribute through issues. Avoid purely LLM-generated contribution without any regard for the code design or the person making this app. try to be human.
+[Licensed under MIT](./LICENSE.md). Feel free to contribute through issues and pull requests. Avoid purely LLM-generated contribution without any regard for the code design or the person making this app. Try to be human.

@@ -39,9 +39,7 @@ fn pkt_lines(mut buf:&[u8]) -> Result<Vec<&str>> {
             buf = &buf[4..];
             continue;
         }
-        let data = buf
-            .get(4..len)
-            .ok_or_else(|| eyre!("truncated pkt-line"))?;
+        let data = buf.get(4..len).ok_or_else(|| eyre!("truncated pkt-line"))?;
         lines.push(std::str::from_utf8(data)?.trim_end_matches('\n'));
         buf = &buf[len..];
     }

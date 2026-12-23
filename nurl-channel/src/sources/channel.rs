@@ -2,7 +2,7 @@
 //!
 //! A channel url redirects to the real tarball. The version is in that url.
 use eyre::{Result, WrapErr};
-use nurl::tls_agent;
+use nurl::{tls_agent, Opts, FetcherFunction::BuiltinsFetchTarball};
 use serde::{Deserialize, Serialize};
 use ureq::ResponseExt;
 
@@ -21,9 +21,15 @@ impl Channel {
             url:url.to_string(),
         }
     }
+
+    /// infer if this is actually nixpkgs
+    fn is_nixpkgs(&self) -> bool {
+        self.url.contains("channels.nixos.org/nixos")
+    }
 }
 
 impl Source for Channel {
+
     /// Follow the redirections and return the final url
     fn latest(&self) -> Result<String> {
         let mut attempt = 1;
@@ -37,14 +43,23 @@ impl Source for Channel {
         }
     }
 
-    /// `nurl` will pick fetchzip
-    fn nurl_args(&self, rev:&str) -> Vec<String> {
-        vec![rev.to_owned()]
+    /// `nurl` will likely pick fetchzip
+    fn nurl_args(&self, rev:&str) -> Opts {
+        let mut opts = Opts::new(self.url.clone(), Some(rev.to_owned()));
+        if self.is_nixpkgs() {
+            opts.fetcher = Some(BuiltinsFetchTarball);
+        }
+        else
+        {
+            // TODO : have some more optimum logic
+            opts.fallback = BuiltinsFetchTarball;
+        }
+        return opts;
     }
 
     /// default name of the channel is either
     fn name(&self) -> &str {
-        if self.url.contains("channels.nixos.org/nixos") {
+        if self.is_nixpkgs() {
             return "nixpkgs";
         }
         let filename = self

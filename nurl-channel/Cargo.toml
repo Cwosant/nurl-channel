@@ -42,7 +42,7 @@ features = ["https"]
 optional = true
 
 [profile.release]
-opt-level = 3 # optimise for speed with 2,3, for size with "s"
+opt-level = "s" # we are probably network bound (optimise for speed with 2 or 3)
 lto = true
 codegen-units = 1
 strip = true

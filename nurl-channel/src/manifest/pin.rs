@@ -53,7 +53,7 @@ impl Source for Pin {
         }
     }
 
-    fn nurl_args(&self, latest:&str) -> Vec<String> {
+    fn nurl_args(&self, latest:&str) -> nurl::Opts {
         match self {
             Self::Git { source, .. } => source.nurl_args(latest),
             Self::Channel { source, .. } => source.nurl_args(latest),

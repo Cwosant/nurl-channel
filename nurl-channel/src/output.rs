@@ -3,9 +3,7 @@
 use std::fs;
 use std::path::PathBuf;
 
-use clap::Parser;
 use eyre::{Result, eyre};
-use nurl::cli::Opts;
 use serde::{Deserialize, Serialize};
 
 use crate::sources::Source;
@@ -69,15 +67,13 @@ impl Output {
 
     /// Call nurl with source and revision
     pub fn generate(&self, source:&impl Source, revision:&str) -> Result<String> {
-        let mut args = source.nurl_args(revision);
+        let mut opts = source.nurl_args(revision);
 
         if matches!(self, Self::Builtin { .. }) {
-            args.push("--only-builtins".to_owned());
+            opts.only_builtins = true;
         }
 
-        let argv = std::iter::once("nurl".to_owned()).chain(args.iter().cloned());
-
-        let fetcher = nurl::nurl(Opts::try_parse_from(argv)?)?;
+        let fetcher = nurl::nurl(opts)?;
 
         let result = match self {
             Self::Pkgs { .. } => NIX_PACKAGE_FORMAT.replace(FETCHER_REPLACE, &fetcher),

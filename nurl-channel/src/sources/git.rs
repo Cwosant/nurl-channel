@@ -3,6 +3,7 @@
 use eyre::{Result, eyre};
 use serde::{Deserialize, Serialize};
 use url::Url;
+
 use crate::sources::Source;
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -45,8 +46,8 @@ impl Source for Git {
         }
     }
 
-    fn nurl_args(&self, rev:&str) -> Vec<String> {
-        vec![self.url.clone(), rev.to_owned()]
+    fn nurl_args(&self, rev:&str) -> nurl::Opts {
+        nurl::Opts::new(self.url.clone(), Some(rev.to_owned()))
     }
 
     fn name(&self) -> &str {

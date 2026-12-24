@@ -2,6 +2,7 @@
 
 use eyre::{Result, WrapErr, bail, eyre};
 use ureq::Agent;
+use ureq::tls::{TlsConfig, TlsProvider};
 
 /// create a minimal ureq Agent
 /// allows minimizing ureq

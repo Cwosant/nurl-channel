@@ -2,7 +2,8 @@
 //!
 //! A channel url redirects to the real tarball. The version is in that url.
 use eyre::{Result, WrapErr};
-use nurl::{tls_agent, Opts, FetcherFunction::BuiltinsFetchTarball};
+use nurl::FetcherFunction::BuiltinsFetchTarball;
+use nurl::{Opts, tls_agent};
 use serde::{Deserialize, Serialize};
 use ureq::ResponseExt;
 
@@ -29,7 +30,6 @@ impl Channel {
 }
 
 impl Source for Channel {
-
     /// Follow the redirections and return the final url
     fn latest(&self) -> Result<String> {
         let mut attempt = 1;
@@ -48,9 +48,7 @@ impl Source for Channel {
         let mut opts = Opts::new(self.url.clone(), Some(rev.to_owned()));
         if self.is_nixpkgs() {
             opts.fetcher = Some(BuiltinsFetchTarball);
-        }
-        else
-        {
+        } else {
             // TODO : have some more optimum logic
             opts.fallback = BuiltinsFetchTarball;
         }
